@@ -4,28 +4,28 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --canvas: #e7e6e1;
-  --sidebar: #f7f6f3;
-  --ink: #1c1c1a;
-  --muted: #6f6e67;
-  --line: #e4e1d8;
-  --accent: #1d6fba;
-  --accent-soft: #e7f1fa;
-  --paper: #fffdf9;
-  --danger: #9d3b32;
+  --canvas: #ffffff;
+  --sidebar: #ffffff;
+  --ink: #202124;
+  --muted: #5f6368;
+  --line: #dadce0;
+  --accent: #1a73e8;
+  --accent-soft: #e8f0fe;
+  --paper: #ffffff;
+  --danger: #d93025;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #141412;
-  --sidebar: #1b1b19;
-  --ink: #f3f2ec;
-  --muted: #a7a59c;
-  --line: #31312c;
-  --accent: #8ebfed;
-  --accent-soft: #24384a;
-  --paper: #fffdf9;
-  --danger: #f0b2ab;
+  --canvas: #000000;
+  --sidebar: #000000;
+  --ink: #ffffff;
+  --muted: #9aa0a6;
+  --line: #3c4043;
+  --accent: #8ab4f8;
+  --accent-soft: #1a2744;
+  --paper: #ffffff;
+  --danger: #f28b82;
   color-scheme: dark;
 }
 
@@ -53,17 +53,20 @@ body {
   background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 button,
 input,
 select,
 textarea {
-  font: inherit;
+  font-family: inherit;
+  color: inherit;
 }
 
 ::selection {
-  background: #cfe3f6;
+  background: #d2e3fc;
 }
 
 .wordora-prose,
@@ -74,19 +77,19 @@ textarea {
   font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   font-size: 12pt;
   line-height: 1.15;
-  color: #1c1c1a;
+  color: #202124;
 }
 
 .field,
 .field option {
   background: var(--paper);
-  color: #1c1c1a;
+  color: #202124;
   color-scheme: light;
 }
 
 .btn-primary {
-  background: #1d6fba;
-  color: #fff;
+  background: var(--accent);
+  color: #ffffff;
 }
 
 .wordora-prose p {
@@ -100,7 +103,7 @@ textarea {
 
 .wordora-prose .style-subtitle {
   font-size: 14pt;
-  color: #5f5e58;
+  color: #5f6368;
   font-style: italic;
 }
 
@@ -108,8 +111,8 @@ textarea {
 .wordora-prose h2 { font-size: 16pt; font-weight: 700; line-height: 1.25; }
 .wordora-prose h3 { font-size: 14pt; font-weight: 700; }
 .wordora-prose h4,
-.wordora-prose h5,
 .wordora-prose h6 { font-size: 12pt; font-weight: 700; }
+.wordora-prose h5 { font-size: 12pt; font-weight: 700; font-style: italic; }
 
 .wordora-prose ul,
 .wordora-prose ol {
@@ -126,19 +129,19 @@ textarea {
 
 .wordora-prose td,
 .wordora-prose th {
-  border: 1px solid #d9d6ce;
+  border: 1px solid #dadce0;
   padding: 4px 8px;
   vertical-align: top;
   position: relative;
 }
 
 .wordora-prose th {
-  background: #f4f2ec;
+  background: #f8f9fa;
   font-weight: 600;
 }
 
 .wordora-prose .column-resize-handle {
-  background: #1d6fba;
+  background: #1a73e8;
   width: 2px;
   pointer-events: none;
 }
@@ -146,13 +149,13 @@ textarea {
 .wordora-prose .page-break,
 .wordora-prose .section-break {
   margin: 14pt 0;
-  color: #8d8a80;
+  color: #5f6368;
   font-family: var(--font-sans);
   font-size: 11px;
   letter-spacing: 0.04em;
   text-align: center;
   text-transform: uppercase;
-  border-top: 1px dashed #d0cdc4;
+  border-top: 1px dashed #dadce0;
   padding-top: 6px;
 }
 
@@ -162,7 +165,7 @@ textarea {
 }
 
 .wordora-prose a {
-  color: #1d4e89;
+  color: #1a73e8;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -181,14 +184,14 @@ textarea {
   margin-top: 4px;
   font-family: var(--font-sans);
   font-size: 11px;
-  color: #6f6e67;
+  color: #5f6368;
 }
 
 .wordora-prose p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
   height: 0;
-  color: #a3a096;
+  color: #80868b;
   pointer-events: none;
 }
 
@@ -213,7 +216,7 @@ textarea {
   background: var(--paper);
   box-shadow: 0 1px 1px rgba(28, 28, 26, 0.04), 0 18px 50px rgba(28, 28, 26, 0.12);
   overflow: hidden;
-  color: #1c1c1a;
+  color: #202124;
 }
 
 @media print {

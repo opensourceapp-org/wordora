@@ -1,6 +1,6 @@
 import type { CompatibilityReport } from '@wordora/document-model'
 import { useQuery } from '@tanstack/react-query'
-import { Search, Star } from 'lucide-react'
+import { Copy, FileUp, RotateCcw, Search, Star, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { navigate, queryClient } from '../session'
 import { duplicateDocument, listDocuments, removeForever, searchDocuments, updateRecord } from '../storage/library'
@@ -31,7 +31,7 @@ export function HomeScreen({ path }: { path: string }) {
     <div className="min-h-0 flex-1 overflow-auto px-8 py-7">
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight">{title}</h1>
+          <h1 className="font-serif text-[26px] leading-tight tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>{title}</h1>
           <p className="mt-1 text-[13px] text-muted">
             {path === '/trash' ? 'Deleted documents stay here until you restore or remove them.' : 'Local documents on this browser.'}
           </p>
@@ -41,7 +41,8 @@ export function HomeScreen({ path }: { path: string }) {
             <Search size={14} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search documents" className="w-44 bg-transparent outline-none" />
           </label>
-          <label className="flex h-8 cursor-pointer items-center rounded-md bg-black/5 px-2.5 text-[13px] dark:bg-white/8">
+          <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-black/5 px-2.5 text-[13px] dark:bg-white/8">
+            <FileUp size={15} />
             Open
             <input
               type="file"
@@ -116,10 +117,10 @@ export function HomeScreen({ path }: { path: string }) {
         {visible.map((row) => (
           <li key={row.id} className="group flex items-center gap-3 border-b border-line py-2.5">
             <button className="min-w-0 flex-1 text-left" onClick={() => row.deletedAt ? undefined : navigate(`/d/${row.id}`)}>
-              <div className="truncate text-[14px]">{row.title}</div>
-              <div className="truncate text-[12px] text-muted">{row.excerpt || 'Empty document'}</div>
+              <div className="truncate text-[15px]">{row.title}</div>
+              <div className="truncate text-[13px] text-muted">{row.excerpt || 'Empty document'}</div>
             </button>
-            <span className="hidden text-[12px] text-muted sm:block">{new Date(row.updatedAt).toLocaleString()}</span>
+            <span className="hidden text-[13px] text-muted sm:block">{new Date(row.updatedAt).toLocaleString()}</span>
             <button
               aria-label={row.starred ? 'Unstar' : 'Star'}
               className={cx('rounded p-1', row.starred ? 'text-accent' : 'text-muted opacity-0 group-hover:opacity-100')}
@@ -131,20 +132,20 @@ export function HomeScreen({ path }: { path: string }) {
             </button>
             {row.deletedAt ? (
               <>
-                <button className="text-[12px] text-accent" onClick={() => void updateRecord(row.id, { deletedAt: null }).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
-                  Restore
+                <button aria-label="Restore" className="rounded p-1 text-accent" onClick={() => void updateRecord(row.id, { deletedAt: null }).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
+                  <RotateCcw size={16} />
                 </button>
-                <button className="text-[12px] text-danger" onClick={() => void removeForever(row.id).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
-                  Delete
+                <button aria-label="Delete" className="rounded p-1 text-danger" onClick={() => void removeForever(row.id).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
+                  <Trash2 size={16} />
                 </button>
               </>
             ) : (
               <>
-                <button className="text-[12px] text-muted opacity-0 group-hover:opacity-100" onClick={() => void duplicateDocument(row.id).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
-                  Duplicate
+                <button aria-label="Duplicate" className="rounded p-1 text-muted opacity-0 group-hover:opacity-100" onClick={() => void duplicateDocument(row.id).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
+                  <Copy size={16} />
                 </button>
-                <button className="text-[12px] text-muted opacity-0 group-hover:opacity-100" onClick={() => void updateRecord(row.id, { deletedAt: new Date().toISOString() }).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
-                  Trash
+                <button aria-label="Trash" className="rounded p-1 text-muted opacity-0 group-hover:opacity-100" onClick={() => void updateRecord(row.id, { deletedAt: new Date().toISOString() }).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
+                  <Trash2 size={16} />
                 </button>
               </>
             )}

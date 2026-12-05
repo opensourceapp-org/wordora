@@ -1,16 +1,63 @@
-import { EditorContent, useEditor } from '@tiptap/react'
-import { contentToDocument, createPageGapExtension, createWordoraExtensions, documentToContent, findInDocument, WORDORA_FONTS, WORDORA_SIZES } from '@wordora/editor-core'
+import { EditorContent, useEditor, type Editor } from '@tiptap/react'
+import { contentToDocument, createPageGapExtension, createWordoraExtensions, documentToContent, findInDocument, WORDORA_FONT_GROUPS, WORDORA_FONTS, WORDORA_SIZES } from '@wordora/editor-core'
 import { createApproximateMeasurer, createCanvasMeasurer, paginate, sectionGeometry, type PageBreakHint } from '@wordora/document-layout'
-import { applyOperations, documentStatistics, headingsOf, inches, paperSize, type WordoraDocument } from '@wordora/document-model'
+import { applyOperations, documentStatistics, headingsOf, inches, paperSize, resolveStyle, type WordoraDocument } from '@wordora/document-model'
 import { exportHtml, exportMarkdown, exportPlainText } from '@wordora/document-export'
 import { exportOdt } from '@wordora/odt-compatibility'
 import { exportDocx } from '@wordora/docx-compatibility'
 import { exportPdf } from '@wordora/pdf-engine'
 import { createId } from '@wordora/shared'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Bold, Italic, PanelLeft, Redo2, Strikethrough, Underline, Undo2 } from 'lucide-react'
+import {
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
+  ArrowLeft,
+  Baseline,
+  Bold,
+  Calendar,
+  CaseLower,
+  CaseSensitive,
+  CaseUpper,
+  Columns3,
+  Eraser,
+  Eye,
+  Highlighter,
+  ImagePlus,
+  IndentDecrease,
+  IndentIncrease,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  MessageSquarePlus,
+  Minus,
+  PanelLeft,
+  Pilcrow,
+  Plus,
+  Redo2,
+  Rows3,
+  Search,
+  SeparatorHorizontal,
+  SlidersHorizontal,
+  Sparkles,
+  SquareSplitHorizontal,
+  Strikethrough,
+  Subscript,
+  Superscript,
+  Table2,
+  Trash2,
+  Underline,
+  Undo2,
+  Unlink,
+  UnfoldVertical,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
 import { downloadFile, navigate, permissions, queryClient, runtime, useUi } from '../session'
+import { TypeMenu, type TypeOption } from './TypeMenu'
 import { getDocument, listVersions, rememberDocument, saveDocument, updateRecord, type VersionRecord } from '../storage/library'
 import { Preview } from './Preview'
 
@@ -129,6 +176,8 @@ export function EditorScreen({ id }: { id: string }) {
 
   const geometry = sectionGeometry(document.sections[0]!.properties)
   const stats = documentStatistics(document)
+  const selectedText = editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to, ' ')
+  const selectedWords = selectedText.trim() ? selectedText.trim().split(/\s+/).length : 0
   const headings = headingsOf(document)
   const filename = document.metadata.title.replace(/[^\w\- ]+/g, '').trim() || 'document'
 
@@ -165,6 +214,19 @@ export function EditorScreen({ id }: { id: string }) {
     editor.chain().focus().setParagraph().updateAttributes('paragraph', { styleId }).run()
   }
 
+  const currentFont = String(editor.getAttributes('textStyle').fontFamily || 'Georgia').replace(/^["']+|["']+$/g, '').split(',')[0]?.trim() || 'Georgia'
+  const fontOptions: TypeOption[] = WORDORA_FONT_GROUPS.flatMap((group) => group.fonts.map((font) => ({
+    value: font,
+    label: font,
+    group: group.label,
+    fontFamily: font,
+    fontSize: 17,
+    fontWeight: 400,
+  })))
+  if (!WORDORA_FONTS.some((font) => font === currentFont)) {
+    fontOptions.unshift({ value: currentFont, label: currentFont, group: 'In this document', fontFamily: currentFont, fontSize: 17, fontWeight: 400 })
+  }
+
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <header className="flex h-12 items-center gap-2 border-b border-line bg-sidebar px-3">
@@ -177,7 +239,7 @@ export function EditorScreen({ id }: { id: string }) {
           <PanelLeft size={16} />
         </button>
         <input
-          className="min-w-0 flex-1 bg-transparent text-[14px] font-medium outline-none"
+          className="min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none"
           value={document.metadata.title}
           onChange={(event) => {
             const next = { ...document, metadata: { ...document.metadata, title: event.target.value, updatedAt: new Date().toISOString() } }
@@ -187,11 +249,11 @@ export function EditorScreen({ id }: { id: string }) {
             void updateRecord(document.id, { title: event.target.value })
           }}
         />
-        <span className="text-[12px] text-muted">{status}</span>
-        <button className="rounded-md px-2 py-1 text-[12px] hover:bg-black/5" onClick={() => patch({ preview: true })}>
-          Preview
+        <span className="text-[13px] text-muted">{status}</span>
+        <button className="flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] hover:bg-black/5" onClick={() => patch({ preview: true })}>
+          <Eye size={16} /> Preview
         </button>
-        <select className="h-8 rounded-md bg-transparent text-[12px]" defaultValue="" onChange={(event) => { if (event.target.value) void exportAs(event.target.value as 'docx' | 'pdf' | 'html' | 'md' | 'txt' | 'odt'); event.target.value = '' }}>
+        <select className="h-8 rounded-md bg-transparent text-[13px]" defaultValue="" onChange={(event) => { if (event.target.value) void exportAs(event.target.value as 'docx' | 'pdf' | 'html' | 'md' | 'txt' | 'odt'); event.target.value = '' }}>
           <option value="" disabled>Export</option>
           <option value="docx">DOCX</option>
           <option value="pdf">PDF</option>
@@ -200,77 +262,150 @@ export function EditorScreen({ id }: { id: string }) {
           <option value="txt">Plain text</option>
           <option value="odt">ODT</option>
         </select>
-        <button className="rounded-md px-2 py-1 text-[12px] hover:bg-black/5" onClick={() => patch({ assistant: !assistant })}>
-          Assistant
+        <button className="flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] hover:bg-black/5" onClick={() => patch({ assistant: !assistant })}>
+          <Sparkles size={16} /> Assistant
         </button>
-        <button className="rounded-md px-2 py-1 text-[12px] hover:bg-black/5" onClick={() => patch({ distractionFree: !distractionFree })}>
-          {distractionFree ? 'Exit focus' : 'Focus'}
+        <button className="flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] hover:bg-black/5" onClick={() => patch({ distractionFree: !distractionFree })}>
+          <UnfoldVertical size={16} /> {distractionFree ? 'Exit focus' : 'Focus'}
         </button>
       </header>
       {!distractionFree ? (
-        <div className="flex flex-wrap items-center gap-1 border-b border-line bg-sidebar px-2 py-1">
-          <select className="h-7 rounded-md bg-transparent text-[12px]" value={editor.getAttributes('heading').styleId || editor.getAttributes('paragraph').styleId || 'normal'} onChange={(event) => applyStyle(event.target.value)}>
-            {['normal', 'title', 'subtitle', 'heading1', 'heading2', 'heading3', 'heading4', 'heading5', 'heading6'].map((style) => (
-              <option key={style} value={style}>{style}</option>
-            ))}
-          </select>
-          <select className="h-7 max-w-28 rounded-md bg-transparent text-[12px]" value={editor.getAttributes('textStyle').fontFamily || 'Georgia'} onChange={(event) => editor.chain().focus().setFontFamily(event.target.value).run()}>
-            {WORDORA_FONTS.map((font) => <option key={font}>{font}</option>)}
-          </select>
-          <select className="h-7 rounded-md bg-transparent text-[12px]" value={String(editor.getAttributes('textStyle').fontSize || '12pt').replace('pt', '')} onChange={(event) => editor.chain().focus().setFontSize(`${event.target.value}pt`).run()}>
-            {WORDORA_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
-          </select>
-          <Tool label="Bold" active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}><Bold size={15} /></Tool>
-          <Tool label="Italic" active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()}><Italic size={15} /></Tool>
-          <Tool label="Underline" active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()}><Underline size={15} /></Tool>
-          <Tool label="Strikethrough" active={editor.isActive('strike')} onClick={() => editor.chain().focus().toggleStrike().run()}><Strikethrough size={15} /></Tool>
-          <Tool label="Superscript" active={editor.isActive('superscript')} onClick={() => editor.chain().focus().toggleSuperscript().run()}>x²</Tool>
-          <Tool label="Subscript" active={editor.isActive('subscript')} onClick={() => editor.chain().focus().toggleSubscript().run()}>x₂</Tool>
-          <label className="px-1 text-[11px] text-muted">
-            A
-            <input type="color" className="ml-1 h-5 w-5" aria-label="Font colour" onChange={(event) => editor.chain().focus().setColor(event.target.value).run()} />
-          </label>
-          <label className="px-1 text-[11px] text-muted">
-            Mark
-            <input type="color" className="ml-1 h-5 w-5" aria-label="Highlight colour" defaultValue="#fff3a3" onChange={(event) => editor.chain().focus().setHighlight({ color: event.target.value }).run()} />
-          </label>
-          <Tool label="Clear formatting" onClick={() => editor.chain().focus().unsetAllMarks().setParagraph().updateAttributes('paragraph', { styleId: 'normal', lineSpacing: null, indentLeft: null, textAlign: null }).run()}>Clear</Tool>
-          {(['left', 'center', 'right', 'justify'] as const).map((align) => (
-            <Tool key={align} label={`Align ${align}`} active={editor.isActive({ textAlign: align })} onClick={() => editor.chain().focus().setTextAlign(align).run()}>{align.slice(0, 1).toUpperCase()}</Tool>
-          ))}
-          <select className="h-7 rounded-md bg-transparent text-[12px]" defaultValue="1.15" aria-label="Line spacing" onChange={(event) => {
-            const lineSpacing = event.target.value
-            editor.chain().focus().updateAttributes('paragraph', { lineSpacing }).updateAttributes('heading', { lineSpacing }).run()
-          }}>
-            <option value="1">1.0</option>
-            <option value="1.15">1.15</option>
-            <option value="1.5">1.5</option>
-            <option value="2">2.0</option>
-          </select>
-          <Tool label="Bulleted list" active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}>•</Tool>
-          <Tool label="Numbered list" active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}>1.</Tool>
-          <Tool label="Increase indent" onClick={() => editor.chain().focus().sinkListItem('listItem').run() || editor.chain().focus().updateAttributes('paragraph', { indentLeft: Number(editor.getAttributes('paragraph').indentLeft ?? 0) + 0.25 }).run()}>→</Tool>
-          <Tool label="Decrease indent" onClick={() => editor.chain().focus().liftListItem('listItem').run() || editor.chain().focus().updateAttributes('paragraph', { indentLeft: Math.max(0, Number(editor.getAttributes('paragraph').indentLeft ?? 0) - 0.25) }).run()}>←</Tool>
-          <Tool label="Insert table" onClick={() => {
-            let guard = 0
-            while (editor.isActive('listItem') && guard < 6) {
-              if (!editor.chain().focus().liftListItem('listItem').run()) break
-              guard += 1
-            }
-            editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
-          }}>Table</Tool>
-          {editor.isActive('table') ? (
-            <>
-              <Tool label="Add row" onClick={() => editor.chain().focus().addRowAfter().run()}>+Row</Tool>
-              <Tool label="Add column" onClick={() => editor.chain().focus().addColumnAfter().run()}>+Col</Tool>
-              <Tool label="Delete table" onClick={() => editor.chain().focus().deleteTable().run()}>Del</Tool>
-              <Tool label="Merge cells" onClick={() => editor.chain().focus().mergeCells().run()}>Merge</Tool>
-              <Tool label="Split cell" onClick={() => editor.chain().focus().splitCell().run()}>Split</Tool>
-            </>
-          ) : null}
-          <label className="cursor-pointer rounded-md px-1.5 text-[12px] hover:bg-black/5">
-            Image
-            <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={(event) => {
+        <div className="flex flex-wrap items-center gap-1 border-b border-line bg-sidebar px-2 py-1.5">
+          <Group>
+            <TypeMenu
+              label="Style"
+              menuWidth={240}
+              value={editor.getAttributes('heading').styleId || editor.getAttributes('paragraph').styleId || 'normal'}
+              options={STYLES.map(([id, name]) => {
+                const resolved = resolveStyle(document.styles, { styleId: id })
+                return {
+                  value: id,
+                  label: name,
+                  fontFamily: resolved.fontFamily,
+                  fontSize: Math.round(Math.min(28, Math.max(13, resolved.fontSizePx * 0.78))),
+                  fontWeight: resolved.bold ? 700 : 400,
+                  fontStyle: resolved.italic ? 'italic' : 'normal',
+                  color: resolved.color,
+                }
+              })}
+              onChange={applyStyle}
+            />
+            <TypeMenu
+              label="Font"
+              searchable
+              value={currentFont}
+              options={fontOptions}
+              onChange={(font) => editor.chain().focus().setFontFamily(font).run()}
+            />
+            <select className="h-8 rounded-md bg-transparent text-[13px]" aria-label="Font size" value={String(editor.getAttributes('textStyle').fontSize || '12pt').replace('pt', '')} onChange={(event) => editor.chain().focus().setFontSize(`${event.target.value}pt`).run()}>
+              {WORDORA_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
+            </select>
+          </Group>
+          <Group>
+            <Tool label="Bold" active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}><Bold size={16} /></Tool>
+            <Tool label="Italic" active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()}><Italic size={16} /></Tool>
+            <Tool label="Underline" active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()}><Underline size={16} /></Tool>
+            <Tool label="Strikethrough" active={editor.isActive('strike')} onClick={() => editor.chain().focus().toggleStrike().run()}><Strikethrough size={16} /></Tool>
+            <Tool label="Superscript" active={editor.isActive('superscript')} onClick={() => editor.chain().focus().toggleSuperscript().run()}><Superscript size={16} /></Tool>
+            <Tool label="Subscript" active={editor.isActive('subscript')} onClick={() => editor.chain().focus().toggleSubscript().run()}><Subscript size={16} /></Tool>
+            <Tool label="Lower case" onClick={() => transformSelection(editor, 'lower')}><CaseLower size={16} /></Tool>
+            <Tool label="Upper case" onClick={() => transformSelection(editor, 'upper')}><CaseUpper size={16} /></Tool>
+            <Tool label="Capitalise words" onClick={() => transformSelection(editor, 'title')}><CaseSensitive size={16} /></Tool>
+          </Group>
+          <Group>
+            <label className="flex h-8 items-center gap-1 rounded-md px-1 text-muted" title="Font colour">
+              <Baseline size={16} />
+              <input type="color" className="h-5 w-5 cursor-pointer bg-transparent" aria-label="Font colour" onChange={(event) => editor.chain().focus().setColor(event.target.value).run()} />
+            </label>
+            <label className="flex h-8 items-center gap-1 rounded-md px-1 text-muted" title="Highlight">
+              <Highlighter size={16} />
+              <input type="color" className="h-5 w-5 cursor-pointer bg-transparent" aria-label="Highlight colour" defaultValue="#f6e7b2" onChange={(event) => editor.chain().focus().setHighlight({ color: event.target.value }).run()} />
+            </label>
+            <Tool label="Clear highlight" onClick={() => editor.chain().focus().unsetHighlight().run()}><Eraser size={16} /></Tool>
+            <select className="h-8 rounded-md bg-transparent text-[13px]" aria-label="Character spacing" defaultValue="" onChange={(event) => {
+              const value = event.target.value
+              if (!value) editor.chain().focus().unsetCharacterSpacing().run()
+              else editor.chain().focus().setCharacterSpacing(value).run()
+            }}>
+              <option value="">Spacing</option>
+              <option value="0.25pt">Tight</option>
+              <option value="0.5pt">Open</option>
+              <option value="1pt">Wide</option>
+            </select>
+          </Group>
+          <Group>
+            <Tool label="Align left" active={editor.isActive({ textAlign: 'left' })} onClick={() => editor.chain().focus().setTextAlign('left').run()}><AlignLeft size={16} /></Tool>
+            <Tool label="Align centre" active={editor.isActive({ textAlign: 'center' })} onClick={() => editor.chain().focus().setTextAlign('center').run()}><AlignCenter size={16} /></Tool>
+            <Tool label="Align right" active={editor.isActive({ textAlign: 'right' })} onClick={() => editor.chain().focus().setTextAlign('right').run()}><AlignRight size={16} /></Tool>
+            <Tool label="Justify" active={editor.isActive({ textAlign: 'justify' })} onClick={() => editor.chain().focus().setTextAlign('justify').run()}><AlignJustify size={16} /></Tool>
+            <select className="h-8 rounded-md bg-transparent text-[13px]" defaultValue="1.15" aria-label="Line spacing" onChange={(event) => {
+              const lineSpacing = event.target.value
+              editor.chain().focus().updateAttributes('paragraph', { lineSpacing }).updateAttributes('heading', { lineSpacing }).run()
+            }}>
+              <option value="1">1.0</option>
+              <option value="1.15">1.15</option>
+              <option value="1.5">1.5</option>
+              <option value="2">2.0</option>
+            </select>
+            <select className="h-8 rounded-md bg-transparent text-[13px]" aria-label="Space before" defaultValue="" onChange={(event) => setBlockSpace(editor, 'spaceBefore', event.target.value)}>
+              <option value="">Before</option>
+              <option value="0">0 pt</option>
+              <option value="6">6 pt</option>
+              <option value="12">12 pt</option>
+              <option value="18">18 pt</option>
+            </select>
+            <select className="h-8 rounded-md bg-transparent text-[13px]" aria-label="Space after" defaultValue="" onChange={(event) => setBlockSpace(editor, 'spaceAfter', event.target.value)}>
+              <option value="">After</option>
+              <option value="0">0 pt</option>
+              <option value="6">6 pt</option>
+              <option value="12">12 pt</option>
+              <option value="18">18 pt</option>
+            </select>
+            <select className="h-8 rounded-md bg-transparent text-[13px]" aria-label="First line indent" defaultValue="" onChange={(event) => {
+              const firstLine = event.target.value === '' ? null : Number(event.target.value)
+              editor.chain().focus().updateAttributes('paragraph', { firstLine }).updateAttributes('heading', { firstLine }).run()
+            }}>
+              <option value="">First line</option>
+              <option value="0">None</option>
+              <option value="0.25">0.25 in</option>
+              <option value="0.5">0.5 in</option>
+            </select>
+          </Group>
+          <Group>
+            <Tool label="Bulleted list" active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}><List size={16} /></Tool>
+            <Tool label="Numbered list" active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}><ListOrdered size={16} /></Tool>
+            <Tool label="Decrease indent" onClick={() => editor.chain().focus().liftListItem('listItem').run() || editor.chain().focus().updateAttributes('paragraph', { indentLeft: Math.max(0, Number(editor.getAttributes('paragraph').indentLeft ?? 0) - 0.25) }).run()}><IndentDecrease size={16} /></Tool>
+            <Tool label="Increase indent" onClick={() => editor.chain().focus().sinkListItem('listItem').run() || editor.chain().focus().updateAttributes('paragraph', { indentLeft: Number(editor.getAttributes('paragraph').indentLeft ?? 0) + 0.25 }).run()}><IndentIncrease size={16} /></Tool>
+          </Group>
+          <Group>
+            <Tool label="Insert table" onClick={() => {
+              let guard = 0
+              while (editor.isActive('listItem') && guard < 6) {
+                if (!editor.chain().focus().liftListItem('listItem').run()) break
+                guard += 1
+              }
+              editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+            }}><Table2 size={16} /></Tool>
+            {editor.isActive('table') ? (
+              <>
+                <Tool label="Add row" onClick={() => editor.chain().focus().addRowAfter().run()}><Rows3 size={16} /></Tool>
+                <Tool label="Add column" onClick={() => editor.chain().focus().addColumnAfter().run()}><Columns3 size={16} /></Tool>
+                <Tool label="Delete row" onClick={() => editor.chain().focus().deleteRow().run()}><Minus size={16} /></Tool>
+                <Tool label="Delete column" onClick={() => editor.chain().focus().deleteColumn().run()}><Minus size={16} className="rotate-90" /></Tool>
+                <Tool label="Delete table" onClick={() => editor.chain().focus().deleteTable().run()}><Trash2 size={16} /></Tool>
+                <Tool label="Merge cells" onClick={() => editor.chain().focus().mergeCells().run()}><SquareSplitHorizontal size={16} /></Tool>
+                <Tool label="Split cell" onClick={() => editor.chain().focus().splitCell().run()}><Plus size={16} /></Tool>
+                <label className="flex h-8 items-center gap-1 px-1 text-muted" title="Cell colour">
+                  <Pilcrow size={16} />
+                  <input type="color" className="h-5 w-5 cursor-pointer bg-transparent" aria-label="Cell colour" defaultValue="#f8f9fa" onChange={(event) => editor.chain().focus().setCellAttribute('backgroundColor', event.target.value).run()} />
+                </label>
+              </>
+            ) : null}
+          </Group>
+          <Group>
+          <label className="flex h-8 cursor-pointer items-center rounded-md px-1.5 hover:bg-black/5" title="Image">
+            <ImagePlus size={16} />
+            <input type="file" accept="image/png,image/jpeg" className="hidden" aria-label="Insert image" onChange={(event) => {
               const file = event.target.files?.[0]
               if (!file) return
               if (file.size > 2_000_000) {
@@ -289,8 +424,11 @@ export function EditorScreen({ id }: { id: string }) {
             const href = window.prompt('Link address', String(editor.getAttributes('link').href || 'https://'))
             if (!href) return
             editor.chain().focus().extendMarkRange('link').setLink({ href }).run()
-          }}>Link</Tool>
-          <Tool label="Page break" onClick={() => editor.chain().focus().insertContent({ type: 'pageBreak', attrs: { id: createId('pb') } }).run()}>Break</Tool>
+          }}><Link2 size={16} /></Tool>
+          <Tool label="Remove link" onClick={() => editor.chain().focus().unsetLink().run()}><Unlink size={16} /></Tool>
+          <Tool label="Insert date" onClick={() => editor.chain().focus().insertContent(new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })).run()}><Calendar size={16} /></Tool>
+          <Tool label="Page break" onClick={() => editor.chain().focus().insertContent({ type: 'pageBreak', attrs: { id: createId('pb') } }).run()}><SeparatorHorizontal size={16} /></Tool>
+          <Tool label="Section break" onClick={() => editor.chain().focus().insertContent({ type: 'sectionBreak', attrs: { id: createId('sb') } }).run()}><SeparatorHorizontal size={16} /></Tool>
           <Tool label="Comment" onClick={() => {
             const { from, to } = editor.state.selection
             if (from === to) return
@@ -307,12 +445,19 @@ export function EditorScreen({ id }: { id: string }) {
             }
             documentRef.current = updated
             setDocument(updated)
-          }}>Note</Tool>
-          <Tool label="Page setup" onClick={() => setSetup(true)}>Page</Tool>
-          <Tool label="Undo" onClick={() => editor.chain().focus().undo().run()}><Undo2 size={15} /></Tool>
-          <Tool label="Redo" onClick={() => editor.chain().focus().redo().run()}><Redo2 size={15} /></Tool>
-          <input value={find} onChange={(event) => setFind(event.target.value)} placeholder="Find" className="h-7 w-24 rounded-md bg-black/5 px-2 text-[12px]" />
-          <input value={replace} onChange={(event) => setReplace(event.target.value)} placeholder="Replace" className="h-7 w-24 rounded-md bg-black/5 px-2 text-[12px]" />
+          }}><MessageSquarePlus size={16} /></Tool>
+          <Tool label="Page setup" onClick={() => setSetup(true)}><SlidersHorizontal size={16} /></Tool>
+          <Tool label="Clear formatting" onClick={() => editor.chain().focus().unsetAllMarks().setParagraph().updateAttributes('paragraph', { styleId: 'normal', lineSpacing: null, spaceBefore: null, spaceAfter: null, indentLeft: null, firstLine: null, textAlign: null }).run()}><Eraser size={16} /></Tool>
+          </Group>
+          <Group>
+          <Tool label="Undo" onClick={() => editor.chain().focus().undo().run()}><Undo2 size={16} /></Tool>
+          <Tool label="Redo" onClick={() => editor.chain().focus().redo().run()}><Redo2 size={16} /></Tool>
+          <label className="flex h-8 items-center gap-1 rounded-md bg-black/5 px-2">
+            <Search size={14} className="text-muted" />
+            <input value={find} onChange={(event) => setFind(event.target.value)} placeholder="Find" aria-label="Find" className="w-24 bg-transparent text-[13px] outline-none" />
+          </label>
+          <Tool label="Find next" onClick={() => findNext(editor, find)}><Search size={16} /></Tool>
+          <input value={replace} onChange={(event) => setReplace(event.target.value)} placeholder="Replace" aria-label="Replace" className="h-8 w-24 rounded-md bg-black/5 px-2 text-[13px] outline-none" />
           <Tool label="Replace all" onClick={() => {
             const matches = [...findInDocument(document, find)].reverse()
             if (!find || matches.length === 0) return
@@ -322,6 +467,7 @@ export function EditorScreen({ id }: { id: string }) {
             setDocument(next)
             editor.commands.setContent(documentToContent(next))
           }}>All</Tool>
+          </Group>
         </div>
       ) : null}
       {report ? (
@@ -375,12 +521,15 @@ export function EditorScreen({ id }: { id: string }) {
         </div>
         {assistant && !distractionFree ? <Assistant document={document} onApply={(next) => { documentRef.current = next; rememberDocument(next); setDocument(next); editor.commands.setContent(documentToContent(next), { emitUpdate: false }) }} /> : null}
       </div>
-      <footer className="flex h-8 items-center justify-between border-t border-line bg-sidebar px-3 text-[12px] text-muted">
-        <span>{pages} {pages === 1 ? 'page' : 'pages'} · {stats.words} words · {stats.characters} characters</span>
-        <span className="flex items-center gap-2">
-          <button onClick={() => patch({ zoom: 0.85 })}>85%</button>
-          <button onClick={() => patch({ zoom: 1 })}>100%</button>
-          <button onClick={() => patch({ zoom: 1.15 })}>115%</button>
+      <footer className="flex h-9 items-center justify-between border-t border-line bg-sidebar px-3 text-[13px] text-muted">
+        <span>
+          {pages} {pages === 1 ? 'page' : 'pages'} · {stats.words} words · {stats.characters} characters
+          {selectedWords > 0 ? ` · ${selectedWords} selected` : ''}
+        </span>
+        <span className="flex items-center gap-1">
+          <button aria-label="Zoom out" className="rounded-md p-1 hover:bg-black/5" onClick={() => patch({ zoom: Math.max(0.7, Math.round((zoom - 0.1) * 10) / 10) })}><ZoomOut size={16} /></button>
+          <span className="w-12 text-center">{Math.round(zoom * 100)}%</span>
+          <button aria-label="Zoom in" className="rounded-md p-1 hover:bg-black/5" onClick={() => patch({ zoom: Math.min(1.6, Math.round((zoom + 0.1) * 10) / 10) })}><ZoomIn size={16} /></button>
         </span>
       </footer>
       {preview ? <Preview document={document} onClose={() => patch({ preview: false })} /> : null}
@@ -403,12 +552,66 @@ export function EditorScreen({ id }: { id: string }) {
   )
 }
 
+const STYLES = [
+  ['normal', 'Body'],
+  ['title', 'Title'],
+  ['subtitle', 'Subtitle'],
+  ['heading1', 'Heading 1'],
+  ['heading2', 'Heading 2'],
+  ['heading3', 'Heading 3'],
+  ['heading4', 'Heading 4'],
+  ['heading5', 'Heading 5'],
+  ['heading6', 'Heading 6'],
+] as const
+
+function Group({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-0.5 border-r border-line pr-1.5">{children}</div>
+}
+
 function Tool({ label, active, onClick, children }: { label: string; active?: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} className={`h-7 rounded-md px-1.5 text-[12px] hover:bg-black/6 ${active ? 'bg-accent-soft text-accent' : ''}`} onMouseDown={(event) => event.preventDefault()} onClick={onClick}>
+    <button type="button" aria-label={label} title={label} className={`flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-[13px] hover:bg-black/6 ${active ? 'bg-accent-soft text-accent' : ''}`} onMouseDown={(event) => event.preventDefault()} onClick={onClick}>
       {children}
     </button>
   )
+}
+
+function setBlockSpace(editor: Editor, key: 'spaceBefore' | 'spaceAfter', value: string) {
+  const next = value === '' ? null : Number(value)
+  editor.chain().focus().updateAttributes('paragraph', { [key]: next }).updateAttributes('heading', { [key]: next }).run()
+}
+
+function transformSelection(editor: Editor, mode: 'lower' | 'upper' | 'title') {
+  const { from, to } = editor.state.selection
+  if (from === to) return
+  const text = editor.state.doc.textBetween(from, to, '\n')
+  const next = mode === 'upper' ? text.toUpperCase() : mode === 'lower' ? text.toLowerCase() : text.toLowerCase().replace(/\b\p{L}/gu, (letter) => letter.toUpperCase())
+  editor.chain().focus().command(({ tr }) => {
+    tr.insertText(next, from, to)
+    return true
+  }).run()
+}
+
+function findNext(editor: Editor, query: string) {
+  if (!query) return
+  const needle = query.toLowerCase()
+  const start = editor.state.selection.to
+  const hit = locate(editor, needle, start) ?? locate(editor, needle, 0)
+  if (!hit) return
+  editor.chain().focus().setTextSelection(hit).scrollIntoView().run()
+}
+
+function locate(editor: Editor, needle: string, start: number): { from: number; to: number } | null {
+  let found: { from: number; to: number } | null = null
+  editor.state.doc.descendants((node, pos) => {
+    if (found || !node.isText || !node.text) return
+    const index = node.text.toLowerCase().indexOf(needle)
+    if (index < 0) return
+    const from = pos + index
+    if (from < start) return
+    found = { from, to: from + needle.length }
+  })
+  return found
 }
 
 function Ruler({ width, left, right, zoom, onChange }: { width: number; left: number; right: number; zoom: number; onChange: (side: 'left' | 'right', inchesValue: number) => void }) {

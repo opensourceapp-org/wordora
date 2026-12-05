@@ -599,7 +599,7 @@ class Paginator {
           y: this.y,
           width,
           height,
-          fill: cell.properties.background ?? (row.header || repeated ? '#f4f2ec' : undefined),
+          fill: cell.properties.background ?? (row.header || repeated ? '#f8f9fa' : undefined),
           stroke: table.properties.borders ? '#d9d6ce' : undefined,
           blockId: cell.id,
         })

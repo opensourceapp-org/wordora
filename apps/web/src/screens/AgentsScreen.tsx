@@ -12,7 +12,7 @@ export function AgentsScreen() {
 
   return (
     <div className="min-h-0 flex-1 overflow-auto px-8 py-7">
-      <h1 className="text-[28px] font-semibold tracking-tight">AI agents</h1>
+      <h1 className="font-serif text-[26px] leading-tight tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>AI agents</h1>
       <p className="mt-1 max-w-xl text-[13px] leading-6 text-muted">
         Built-in agents are rules that run on this device. Remote agents can be registered, and they run only on a host that keeps credentials out of the page.
       </p>
