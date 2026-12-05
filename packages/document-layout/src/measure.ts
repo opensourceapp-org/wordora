@@ -62,7 +62,15 @@ export function createCanvasMeasurer(): Measurer | null {
 }
 
 function cssFamily(family: string): string {
-  return family.includes(' ') ? `"${family}"` : family
+  const key = family.trim().toLowerCase()
+  const serif = 'Georgia, "Liberation Serif", "Nimbus Roman", "Times New Roman", serif'
+  const sans = 'Inter, "Liberation Sans", "Nimbus Sans", Arial, sans-serif'
+  const mono = '"Courier New", "Liberation Mono", "Nimbus Mono PS", monospace'
+  if (key === 'georgia' || key === 'times new roman' || key === 'palatino linotype' || key === 'palatino') return serif
+  if (key === 'courier new' || key === 'courier') return mono
+  if (key === 'inter' || key === 'arial' || key === 'calibri') return sans
+  const quoted = family.includes(' ') ? `"${family}"` : family
+  return `${quoted}, ${serif}`
 }
 
 export interface ShapedLine {

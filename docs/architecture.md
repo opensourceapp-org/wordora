@@ -24,8 +24,10 @@ The browser build has no account, no cloud sync, and no real-time collaboration 
 | `@wordora/shared` | Ids, class names, XML/HTML escaping | Know about documents or React |
 | `@wordora/document-model` | Canonical document, styles, operations, statistics | Import the editor or a layout engine |
 | `@wordora/document-layout` | Paginate a document into positioned pages | Mutate the document or call the DOM editor |
+| `@wordora/format-registry` | Import, editing, export, fidelity, and round-trip status for every recognised format | Open a file or claim a format is complete |
 | `@wordora/docx-compatibility` | DOCX subset import and export, with a report | Claim lossless Word fidelity |
-| `@wordora/document-import` | Markdown, plain text, and DOCX ingress | Render UI |
+| `@wordora/odt-compatibility` | OpenDocument text subset import and export | Reconstruct styles, frames, or tables it only reports |
+| `@wordora/document-import` | Format-aware ingress. Refuses formats the registry marks as `import: none` | Render UI or decode an unknown file as text |
 | `@wordora/document-export` | Markdown, HTML, and plain text egress | Talk to a model provider |
 | `@wordora/pdf-engine` | Draw layout pages into a PDF | Re-flow text with different rules |
 | `@wordora/permissions` | Grant store and permission names | Apply document edits |
@@ -35,6 +37,7 @@ The browser build has no account, no cloud sync, and no real-time collaboration 
 | `@wordora/editor-core` | Editor configuration and the model bridge | Call agents or write files |
 | `@wordora/ui` | Visual primitives | Contain document business rules |
 | `apps/web` | Workspace, persistence, screens | Re-implement layout or OOXML |
+| `apps/website` | Official site, including the download centre | Invent an installer or a second document model |
 
 Dependencies point inward: UI and the editor depend on the model; the model does not depend on React, Tiptap, or an AI SDK. There is no package cycle.
 
@@ -79,11 +82,26 @@ Widow and orphan control, column balancing, and floated drawings that collide ar
 
 ## Compatibility pipeline
 
-DOCX import unzips the package, reads the stories it understands, and builds a `WordoraDocument` plus a `CompatibilityReport`. Every skipped construct that carries meaning (drawing objects the reader does not understand, content controls, math, mail-merge fields, tracked changes, macros) becomes a report entry. Macros and ActiveX are stripped and reported. They are never executed and never written back.
+```text
+file adapter
+  -> import and parse
+  -> compatibility report
+  -> WordoraDocument
+  -> editor and layout
+  -> export adapter
+```
+
+`@wordora/format-registry` is the record of what each extension can do. Import, editing, and export are separate. Editing means the Wordora model after a successful import. It does not mean the original bytes stay editable. A row is not “supported” because a file can be opened.
+
+DOCX import unzips the package, reads the stories it understands, and builds a `WordoraDocument` plus a `CompatibilityReport`. Every skipped construct that carries meaning (drawing objects the reader does not understand, content controls, math, mail-merge fields, tracked changes, macros) becomes a report entry. Macros and ActiveX are stripped and reported. They are never executed and never written back. DOC, RTF, SXW, UOT, generic XML, EPUB, and PDF are recognised and refused. They are not decoded as text.
 
 DOCX export writes a new package from the model: document, styles, numbering, section properties, tables, hyperlinks, notes, headers, footers, and embedded images. Features the writer cannot express are listed on the export report. Export is not a byte-preserving round trip of an arbitrary Word file.
 
-HTML, Markdown, and plain text are separate exporters. Markdown import covers headings, emphasis, lists, links, images, and simple tables, and it reports what it did not understand.
+OpenDocument text (ODT, and the same paragraph reader for OTT and flat FODT) imports headings and paragraphs and reports tables, lists, and frames. ODT export writes a new, simple package. PDF export draws layout pages. PDF is not imported, because viewing, annotation, and editing need their own page model.
+
+HTML, Markdown, and plain text are separate exporters. HTML import keeps headings, paragraphs, and list items and drops scripts. Markdown import covers headings, emphasis, lists, links, images, and simple tables, and it reports what it did not understand.
+
+The comparison of ONLYOFFICE, Collabora, and LibreOffice, and the decision not to replace the Wordora editor with one of them, is in `docs/office-engines.md`.
 
 ## Agent pipeline
 
@@ -107,7 +125,9 @@ Automatic saving writes the canonical document. Opening the document reads it ba
 
 Collaboration will be a Yjs projection of the same canonical model, synchronised over a WebSocket, with ProseMirror bindings at the editor edge. It is not started here. There is no presence UI pretending otherwise.
 
-The desktop application will be a Tauri 2 shell around `apps/web`, with Rust commands for native dialogs, a SQLite library, and the credential store. The renderer will keep using `@wordora/agent-runtime` and will send connector calls across IPC. That shell is not part of this increment.
+The desktop application will be a Tauri 2 shell around `apps/web`, with Rust commands for native dialogs, a SQLite library, and the credential store. The renderer will keep using `@wordora/agent-runtime` and will send connector calls across IPC. Electron is not the starting framework. It would be reconsidered only for a native integration Tauri cannot host. That shell is not part of this increment, and no unsigned installer is published. Platform and release rules are in `docs/platforms.md` and `docs/releases.md`.
+
+The production web build registers a service worker that caches the application shell. Documents stay in IndexedDB. The worker is not registered during Vite development, so it cannot pin a stale module graph.
 
 ## Backend, later
 

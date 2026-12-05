@@ -47,6 +47,12 @@ importers:
       '@wordora/editor-core':
         specifier: workspace:*
         version: link:../../packages/editor-core
+      '@wordora/format-registry':
+        specifier: workspace:*
+        version: link:../../packages/format-registry
+      '@wordora/odt-compatibility':
+        specifier: workspace:*
+        version: link:../../packages/odt-compatibility
       '@wordora/pdf-engine':
         specifier: workspace:*
         version: link:../../packages/pdf-engine
@@ -93,6 +99,46 @@ importers:
       happy-dom:
         specifier: 21.0.4
         version: 21.0.4
+      tailwindcss:
+        specifier: 4.3.5
+        version: 4.3.5
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vite:
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@26.6.11)(happy-dom@21.0.4)(jiti@2.7.0)(lightningcss@1.33.0)
+
+  apps/website:
+    dependencies:
+      '@fontsource-variable/inter':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@wordora/format-registry':
+        specifier: workspace:*
+        version: link:../../packages/format-registry
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@tailwindcss/vite':
+        specifier: 4.3.5
+        version: 4.3.5(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: 4.7.0
+        version: 4.7.0(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
@@ -171,6 +217,12 @@ importers:
       '@wordora/docx-compatibility':
         specifier: workspace:*
         version: link:../docx-compatibility
+      '@wordora/format-registry':
+        specifier: workspace:*
+        version: link:../format-registry
+      '@wordora/odt-compatibility':
+        specifier: workspace:*
+        version: link:../odt-compatibility
       '@wordora/shared':
         specifier: workspace:*
         version: link:../shared
@@ -299,6 +351,37 @@ importers:
       '@wordora/shared':
         specifier: workspace:*
         version: link:../shared
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@26.6.11)(happy-dom@21.0.4)(jiti@2.7.0)(lightningcss@1.33.0)
+
+  packages/format-registry:
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@26.6.11)(happy-dom@21.0.4)(jiti@2.7.0)(lightningcss@1.33.0)
+
+  packages/odt-compatibility:
+    dependencies:
+      '@wordora/document-model':
+        specifier: workspace:*
+        version: link:../document-model
+      '@wordora/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@xmldom/xmldom':
+        specifier: 0.9.12
+        version: 0.9.12
+      fflate:
+        specifier: 0.8.3
+        version: 0.8.3
     devDependencies:
       typescript:
         specifier: 5.9.3

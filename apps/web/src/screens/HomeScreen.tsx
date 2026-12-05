@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { navigate, queryClient } from '../session'
 import { duplicateDocument, listDocuments, removeForever, searchDocuments, updateRecord } from '../storage/library'
 import { importByName } from '@wordora/document-import'
+import { acceptAttribute } from '@wordora/format-registry'
 import { createDocumentRecord } from '../storage/library'
 import { templates } from '../templates'
 import { cx } from '@wordora/shared'
@@ -44,18 +45,28 @@ export function HomeScreen({ path }: { path: string }) {
             Open
             <input
               type="file"
-              accept=".docx,.md,.markdown,.txt,.json"
+              accept={acceptAttribute()}
               className="hidden"
               onChange={(event) => {
                 const file = event.target.files?.[0]
+                event.target.value = ''
                 if (!file) return
                 void file.arrayBuffer().then(async (buffer) => {
-                  const bytes = new Uint8Array(buffer)
-                  const imported = file.name.toLowerCase().endsWith('.docx') ? importByName(file.name, bytes) : importByName(file.name, new TextDecoder().decode(bytes))
-                  const record = await createDocumentRecord(imported.document)
-                  setReport(imported.report)
-                  await queryClient.invalidateQueries({ queryKey: ['library'] })
-                  navigate(`/d/${record.id}`)
+                  try {
+                    const imported = importByName(file.name, new Uint8Array(buffer))
+                    const record = await createDocumentRecord(imported.document)
+                    setReport(imported.report)
+                    await queryClient.invalidateQueries({ queryKey: ['library'] })
+                    navigate(`/d/${record.id}`)
+                  } catch (error) {
+                    setReport({
+                      direction: 'import',
+                      format: 'text',
+                      issues: [{ level: 'unsupported', code: 'format-unsupported', feature: 'Open', message: error instanceof Error ? error.message : 'This file was not opened.' }],
+                      preserved: [],
+                      generatedAt: new Date().toISOString(),
+                    })
+                  }
                 })
               }}
             />

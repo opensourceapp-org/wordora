@@ -18,11 +18,11 @@ Not in this engine yet: widow and orphan control, balanced columns, nested table
 
 ## Phase 4 — DOCX and PDF
 
-**Partial, tested.** DOCX import and export for the supported subset, with a compatibility report. PDF export draws the layout pages. HTML, Markdown, and plain text import or export as documented in the feature tracker. OpenDocument is not started. This is not full Microsoft Word compatibility.
+**Partial, tested.** The format registry is the source of truth. DOCX import and export cover a tested subset, with a compatibility report. ODT import and export cover headings and paragraphs, and the same reader accepts OTT and flat FODT. HTML import keeps headings, paragraphs, and list items. PDF export draws the layout pages and does not open PDF files. DOC, RTF, EPUB, SXW, UOT, and generic XML are refused. This is not full Microsoft Word or OpenDocument compatibility.
 
 ## Phase 5 — Local persistence
 
-**Partial.** IndexedDB library with create, rename, duplicate, star, folders, trash and restore, search, autosave, version history, and recovery from the last snapshot. Browser Open and Download cover `.wordora.json`, DOCX, Markdown, and text. The Tauri desktop shell, SQLite, and native dialogs are not started.
+**Partial.** IndexedDB library with create, rename, duplicate, star, folders, trash and restore, search, autosave, version history, and recovery from the last snapshot. Open follows the format registry and passes the file bytes through. The production build caches the application shell. The Tauri desktop shell, SQLite, native dialogs, background sync, and conflict handling are not started. Download pages do not offer an installer.
 
 ## Phase 6 — Accounts and sync
 

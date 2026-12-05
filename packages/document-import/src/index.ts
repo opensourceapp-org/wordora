@@ -1,4 +1,6 @@
 import { importDocx } from '@wordora/docx-compatibility'
+import { formatForFilename, refusalMessage } from '@wordora/format-registry'
+import { importFlatOdt, importOdt } from '@wordora/odt-compatibility'
 import {
   createDocument,
   paragraph,
@@ -9,7 +11,7 @@ import {
   type InlineNode,
   type WordoraDocument,
 } from '@wordora/document-model'
-import { createId } from '@wordora/shared'
+import { createId, WordoraError } from '@wordora/shared'
 
 export interface ImportedDocument {
   document: WordoraDocument
@@ -17,21 +19,94 @@ export interface ImportedDocument {
 }
 
 export function importByName(filename: string, data: Uint8Array | string): ImportedDocument {
-  const lower = filename.toLowerCase()
-  if (lower.endsWith('.docx')) {
-    if (typeof data === 'string') throw new Error('DOCX import expects bytes.')
-    return importDocx(data)
+  const format = formatForFilename(filename)
+  if (!format) {
+    throw new WordoraError('format-unknown', `Wordora does not recognise “${filename}”. It was not opened as plain text.`)
+  }
+  if (format.import === 'none') throw new WordoraError('format-unsupported', refusalMessage(format))
+  const title = titleFrom(filename)
+  if (format.id === 'docx' || format.id === 'docm' || format.id === 'dotx' || format.id === 'dotm') {
+    if (typeof data === 'string') throw new WordoraError('docx-bytes', 'This Office file has to be opened as bytes.')
+    const imported = importDocx(data)
+    const extra: CompatibilityIssue[] = []
+    if (format.id === 'docm' || format.id === 'dotm') {
+      extra.push({ level: 'unsupported', code: 'macro-package', feature: 'Macros', message: 'A macro-enabled package was opened without running or keeping its macros.' })
+    }
+    if (format.id === 'dotx' || format.id === 'dotm') {
+      extra.push({ level: 'warning', code: 'template', feature: 'Template', message: 'This template was opened as a document. Wordora did not keep the template identity.' })
+    }
+    return {
+      document: imported.document,
+      report: {
+        ...imported.report,
+        format: format.id === 'docm' || format.id === 'dotx' || format.id === 'dotm' ? format.id : 'docx',
+        issues: [...extra, ...imported.report.issues],
+      },
+    }
+  }
+  if (format.id === 'odt' || format.id === 'ott') {
+    if (typeof data === 'string') throw new WordoraError('odt-bytes', 'An OpenDocument package has to be opened as bytes.')
+    return importOdt(data, title, format.id)
   }
   const source = typeof data === 'string' ? data : new TextDecoder().decode(data)
-  if (lower.endsWith('.md') || lower.endsWith('.markdown')) return importMarkdown(source, titleFrom(filename))
-  if (lower.endsWith('.json') || lower.endsWith('.wordora.json')) {
-    const document = parseWordoraDocument(JSON.parse(source))
+  if (format.id === 'fodt') return importFlatOdt(source, title)
+  if (format.id === 'markdown') return importMarkdown(source, title)
+  if (format.id === 'html') return importHtml(source, title)
+  if (format.id === 'wordora') {
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(source)
+    } catch {
+      throw new WordoraError('wordora-invalid', 'This JSON file is not a Wordora document.')
+    }
+    const document = parseWordoraDocument(parsed)
     return {
       document,
       report: { direction: 'import', format: 'wordora', issues: [], preserved: ['document'], generatedAt: new Date().toISOString() },
     }
   }
-  return importPlainText(source, titleFrom(filename))
+  return importPlainText(source, title)
+}
+
+export function importHtml(source: string, title: string): ImportedDocument {
+  const stripped = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+  const blocks: WordoraDocument['sections'][number]['blocks'] = []
+  const pattern = /<(h[1-6]|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi
+  for (const match of stripped.matchAll(pattern)) {
+    const tag = match[1]!.toLowerCase()
+    const text = decodeEntities(match[2]!.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()
+    if (!text) continue
+    if (tag.startsWith('h')) blocks.push(paragraph(text, { styleId: `heading${tag.slice(1)}` }))
+    else if (tag === 'li') blocks.push(paragraph(text, { styleId: 'normal' }, { numbering: { definitionId: 'bullet', level: 0 } }))
+    else blocks.push(paragraph(text, { styleId: 'normal' }))
+  }
+  const issues: CompatibilityIssue[] = [
+    {
+      level: 'warning',
+      code: 'html-subset',
+      feature: 'HTML',
+      message: 'Only headings, paragraphs, and list items were imported. Scripts, styles, and layout were left out.',
+    },
+  ]
+  if (blocks.length === 0) {
+    const text = decodeEntities(stripped.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+    blocks.push(paragraph(text, { styleId: 'normal' }))
+  }
+  const document = createDocument(title)
+  document.sections[0]!.blocks = blocks
+  const report: CompatibilityReport = { direction: 'import', format: 'html', issues, preserved: ['paragraphs'], generatedAt: new Date().toISOString() }
+  document.compatibility = report
+  return { document, report }
+}
+
+function decodeEntities(value: string): string {
+  return value
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
 }
 
 export function importPlainText(source: string, title: string): ImportedDocument {

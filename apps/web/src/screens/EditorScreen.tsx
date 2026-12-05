@@ -3,6 +3,7 @@ import { contentToDocument, createPageGapExtension, createWordoraExtensions, doc
 import { createApproximateMeasurer, createCanvasMeasurer, paginate, sectionGeometry, type PageBreakHint } from '@wordora/document-layout'
 import { applyOperations, documentStatistics, headingsOf, inches, paperSize, type WordoraDocument } from '@wordora/document-model'
 import { exportHtml, exportMarkdown, exportPlainText } from '@wordora/document-export'
+import { exportOdt } from '@wordora/odt-compatibility'
 import { exportDocx } from '@wordora/docx-compatibility'
 import { exportPdf } from '@wordora/pdf-engine'
 import { createId } from '@wordora/shared'
@@ -131,7 +132,7 @@ export function EditorScreen({ id }: { id: string }) {
   const headings = headingsOf(document)
   const filename = document.metadata.title.replace(/[^\w\- ]+/g, '').trim() || 'document'
 
-  const exportAs = async (kind: 'docx' | 'pdf' | 'html' | 'md' | 'txt') => {
+  const exportAs = async (kind: 'docx' | 'pdf' | 'html' | 'md' | 'txt' | 'odt') => {
     if (kind === 'docx') {
       const result = exportDocx(document)
       downloadFile(`${filename}.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', result.data)
@@ -146,6 +147,10 @@ export function EditorScreen({ id }: { id: string }) {
     } else if (kind === 'md') {
       const result = exportMarkdown(document)
       downloadFile(`${filename}.md`, 'text/markdown', result.text)
+    } else if (kind === 'odt') {
+      const result = exportOdt(document)
+      downloadFile(`${filename}.odt`, 'application/vnd.oasis.opendocument.text', result.data)
+      setReport(result.report.issues.map((issue) => issue.message))
     } else {
       const result = exportPlainText(document)
       downloadFile(`${filename}.txt`, 'text/plain', result.text)
@@ -186,13 +191,14 @@ export function EditorScreen({ id }: { id: string }) {
         <button className="rounded-md px-2 py-1 text-[12px] hover:bg-black/5" onClick={() => patch({ preview: true })}>
           Preview
         </button>
-        <select className="h-8 rounded-md bg-transparent text-[12px]" defaultValue="" onChange={(event) => { if (event.target.value) void exportAs(event.target.value as 'docx'); event.target.value = '' }}>
+        <select className="h-8 rounded-md bg-transparent text-[12px]" defaultValue="" onChange={(event) => { if (event.target.value) void exportAs(event.target.value as 'docx' | 'pdf' | 'html' | 'md' | 'txt' | 'odt'); event.target.value = '' }}>
           <option value="" disabled>Export</option>
           <option value="docx">DOCX</option>
           <option value="pdf">PDF</option>
           <option value="html">HTML</option>
           <option value="md">Markdown</option>
           <option value="txt">Plain text</option>
+          <option value="odt">ODT</option>
         </select>
         <button className="rounded-md px-2 py-1 text-[12px] hover:bg-black/5" onClick={() => patch({ assistant: !assistant })}>
           Assistant

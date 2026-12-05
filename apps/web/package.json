@@ -22,6 +22,8 @@
     "@wordora/document-model": "workspace:*",
     "@wordora/docx-compatibility": "workspace:*",
     "@wordora/editor-core": "workspace:*",
+    "@wordora/format-registry": "workspace:*",
+    "@wordora/odt-compatibility": "workspace:*",
     "@wordora/pdf-engine": "workspace:*",
     "@wordora/permissions": "workspace:*",
     "@wordora/shared": "workspace:*",

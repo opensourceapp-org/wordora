@@ -311,9 +311,29 @@ export interface CompatibilityIssue {
   path?: string
 }
 
+export type CompatibilityFormat =
+  | 'doc'
+  | 'docx'
+  | 'docm'
+  | 'dotx'
+  | 'dotm'
+  | 'odt'
+  | 'ott'
+  | 'fodt'
+  | 'sxw'
+  | 'uot'
+  | 'rtf'
+  | 'text'
+  | 'html'
+  | 'xml'
+  | 'markdown'
+  | 'epub'
+  | 'pdf'
+  | 'wordora'
+
 export interface CompatibilityReport {
   direction: 'import' | 'export'
-  format: 'docx' | 'pdf' | 'html' | 'markdown' | 'text' | 'wordora'
+  format: CompatibilityFormat
   issues: CompatibilityIssue[]
   preserved: string[]
   generatedAt: string

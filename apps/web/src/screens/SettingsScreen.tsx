@@ -21,7 +21,7 @@ export function SettingsScreen() {
         <input className="field mt-1 h-8 w-full rounded-md border border-line px-2 text-[13px]" value={author} onChange={(event) => patch({ author: event.target.value })} />
       </label>
       <div className="mt-8 max-w-xl text-[13px] leading-6 text-muted">
-        <p>Cloud sign-in, sharing, and real-time collaboration are not part of this build.</p>
+        <p>Documents remain available in this browser when the network is absent. A production build also caches the application shell so it can open again offline. Cloud sign-in, sharing, and real-time collaboration are not part of this build.</p>
         <p className="mt-2">There is no field for an AI provider key. External agents stay on a future desktop or API host.</p>
       </div>
     </div>

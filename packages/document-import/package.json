@@ -13,6 +13,8 @@
   "dependencies": {
     "@wordora/document-model": "workspace:*",
     "@wordora/docx-compatibility": "workspace:*",
+    "@wordora/format-registry": "workspace:*",
+    "@wordora/odt-compatibility": "workspace:*",
     "@wordora/shared": "workspace:*"
   },
   "devDependencies": {
