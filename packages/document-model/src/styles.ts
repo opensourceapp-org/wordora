@@ -12,8 +12,8 @@ import type {
 export const CLASSIC_THEME: DocumentTheme = {
   id: 'classic',
   name: 'Classic',
-  headingColor: '#1c1c1a',
-  accentColor: '#1d6fba',
+  headingColor: '#202124',
+  accentColor: '#1a73e8',
   fontFamily: 'Georgia',
   headingFamily: 'Georgia',
 }
@@ -123,7 +123,7 @@ export function defaultStyles(theme: DocumentTheme = CLASSIC_THEME): StyleDefini
   const body: RunProperties = {
     fontFamily: theme.fontFamily,
     fontSize: pt(12),
-    color: '#1c1c1a',
+    color: '#202124',
   }
   const normalParagraph: ParagraphProperties = {
     alignment: 'left',
@@ -282,7 +282,7 @@ export function resolveStyle(
   return {
     fontFamily: runProps.fontFamily ?? 'Georgia',
     fontSizePx,
-    color: runProps.color ?? '#1c1c1a',
+    color: runProps.color ?? '#202124',
     bold: Boolean(runProps.bold),
     italic: Boolean(runProps.italic),
     underline: Boolean(runProps.underline),

@@ -366,7 +366,7 @@ export function EditorScreen({ id }: { id: string }) {
                 <Tool label="Split cell" onClick={() => editor.chain().focus().splitCell().run()}><Plus size={16} /></Tool>
                 <label className="flex h-8 items-center gap-1 px-1 text-muted" title="Cell colour">
                   <Pilcrow size={16} />
-                  <input type="color" className="h-5 w-5 cursor-pointer bg-transparent" aria-label="Cell colour" defaultValue="#f4f2ec" onChange={(event) => editor.chain().focus().setCellAttribute('backgroundColor', event.target.value).run()} />
+                  <input type="color" className="h-5 w-5 cursor-pointer bg-transparent" aria-label="Cell colour" defaultValue="#f8f9fa" onChange={(event) => editor.chain().focus().setCellAttribute('backgroundColor', event.target.value).run()} />
                 </label>
               </>
             ) : null}

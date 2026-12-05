@@ -110,7 +110,7 @@ function drawLine(page: PDFPage, laid: LaidPage, item: LaidLine, fonts: Record<s
     y: pxToPt(laid.height - item.y - item.font.sizePx * 0.8),
     size: Math.max(1, pxToPt(item.font.sizePx)),
     font: pickFont(item.font.family, item.font.weight, item.font.italic, fonts),
-    color: hex(item.font.color || '#1c1c1a'),
+    color: hex(item.font.color || '#202124'),
   })
 }
 
@@ -120,7 +120,7 @@ function pxToPt(value: number): number {
 
 function hex(value: string) {
   const match = /^#?([0-9a-f]{6})$/i.exec(value.trim())
-  const raw = match?.[1] ?? '1c1c1a'
+  const raw = match?.[1] ?? '202124'
   return rgb(
     Number.parseInt(raw.slice(0, 2), 16) / 255,
     Number.parseInt(raw.slice(2, 4), 16) / 255,
