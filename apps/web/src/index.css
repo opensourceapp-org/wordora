@@ -1,0 +1,231 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #e7e6e1;
+  --sidebar: #f7f6f3;
+  --ink: #1c1c1a;
+  --muted: #6f6e67;
+  --line: #e4e1d8;
+  --accent: #1d6fba;
+  --accent-soft: #e7f1fa;
+  --paper: #fffdf9;
+  --danger: #9d3b32;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #141412;
+  --sidebar: #1b1b19;
+  --ink: #f3f2ec;
+  --muted: #a7a59c;
+  --line: #31312c;
+  --accent: #8ebfed;
+  --accent-soft: #24384a;
+  --paper: #fffdf9;
+  --danger: #f0b2ab;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-sidebar: var(--sidebar);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-paper: var(--paper);
+  --color-danger: var(--danger);
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: #cfe3f6;
+}
+
+.wordora-prose,
+.ProseMirror {
+  outline: none;
+  min-height: 680px;
+  white-space: pre-wrap;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  font-size: 12pt;
+  line-height: 1.15;
+  color: #1c1c1a;
+}
+
+.field,
+.field option {
+  background: var(--paper);
+  color: #1c1c1a;
+  color-scheme: light;
+}
+
+.btn-primary {
+  background: #1d6fba;
+  color: #fff;
+}
+
+.wordora-prose p {
+  margin: 0;
+}
+
+.wordora-prose .style-title {
+  font-size: 28pt;
+  line-height: 1.12;
+}
+
+.wordora-prose .style-subtitle {
+  font-size: 14pt;
+  color: #5f5e58;
+  font-style: italic;
+}
+
+.wordora-prose h1 { font-size: 20pt; font-weight: 700; line-height: 1.2; }
+.wordora-prose h2 { font-size: 16pt; font-weight: 700; line-height: 1.25; }
+.wordora-prose h3 { font-size: 14pt; font-weight: 700; }
+.wordora-prose h4,
+.wordora-prose h5,
+.wordora-prose h6 { font-size: 12pt; font-weight: 700; }
+
+.wordora-prose ul,
+.wordora-prose ol {
+  margin: 0.2em 0 0.4em;
+  padding-left: 1.35em;
+}
+
+.wordora-prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8pt 0 12pt;
+  table-layout: fixed;
+}
+
+.wordora-prose td,
+.wordora-prose th {
+  border: 1px solid #d9d6ce;
+  padding: 4px 8px;
+  vertical-align: top;
+  position: relative;
+}
+
+.wordora-prose th {
+  background: #f4f2ec;
+  font-weight: 600;
+}
+
+.wordora-prose .column-resize-handle {
+  background: #1d6fba;
+  width: 2px;
+  pointer-events: none;
+}
+
+.wordora-prose .page-break,
+.wordora-prose .section-break {
+  margin: 14pt 0;
+  color: #8d8a80;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  border-top: 1px dashed #d0cdc4;
+  padding-top: 6px;
+}
+
+.wordora-prose .comment-anchor {
+  background: #f6e7b2;
+  border-bottom: 1px solid #d2b15a;
+}
+
+.wordora-prose a {
+  color: #1d4e89;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.wordora-prose figure {
+  margin: 12pt 0;
+}
+
+.wordora-prose figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.wordora-prose figcaption {
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: #6f6e67;
+}
+
+.wordora-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: #a3a096;
+  pointer-events: none;
+}
+
+.page-gap {
+  margin-top: 18px;
+  margin-bottom: 18px;
+  margin-left: calc(-1 * var(--page-pad-x));
+  margin-right: calc(-1 * var(--page-pad-x));
+  background: var(--canvas);
+  color: var(--muted);
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 14px 0;
+  user-select: none;
+}
+
+.preview-page {
+  position: relative;
+  background: var(--paper);
+  box-shadow: 0 1px 1px rgba(28, 28, 26, 0.04), 0 18px 50px rgba(28, 28, 26, 0.12);
+  overflow: hidden;
+  color: #1c1c1a;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .preview-page,
+  .preview-page * {
+    visibility: visible;
+  }
+  .preview-page {
+    box-shadow: none;
+    page-break-after: always;
+  }
+}

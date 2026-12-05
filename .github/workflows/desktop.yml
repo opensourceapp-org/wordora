@@ -1,0 +1,15 @@
+name: Desktop
+
+on:
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse an unsigned desktop artefact
+        run: |
+          echo "Wordora does not build desktop installers in this channel."
+          echo "An official EXE, MSI, DMG, PKG, AppImage, DEB, or RPM needs a signature and a checksum in releases/manifest.json."
+          echo "See docs/releases.md."
+          exit 0

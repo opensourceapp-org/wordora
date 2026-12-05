@@ -1,0 +1,84 @@
+{
+  "channel": "development",
+  "version": "0.1.0",
+  "releasedOn": "2026-12-05",
+  "notes": "The browser application is the release you can run. Desktop installers are listed so the download centre has a stable place for them. None are published, because this channel has no signed artefacts and no checksums.",
+  "requirements": {
+    "windows": "Windows 10 or Windows 11, 64-bit.",
+    "macos": "macOS 13 or newer.",
+    "linux": "A current Debian, Ubuntu, Fedora, or other glibc-based distribution.",
+    "browser": "A current Chrome, Edge, Firefox, or Safari."
+  },
+  "targets": [
+    {
+      "id": "windows-exe",
+      "page": "/download/windows",
+      "platform": "Windows",
+      "title": "Windows EXE",
+      "packageType": "EXE",
+      "architecture": "x64",
+      "systems": "Windows 10 and Windows 11",
+      "status": "not-published"
+    },
+    {
+      "id": "windows-msi",
+      "page": "/download/windows",
+      "platform": "Windows",
+      "title": "Windows MSI",
+      "packageType": "MSI",
+      "architecture": "x64",
+      "systems": "Windows 10 and Windows 11",
+      "status": "not-published"
+    },
+    {
+      "id": "macos-intel-dmg",
+      "page": "/download/macos-intel",
+      "platform": "macOS",
+      "title": "macOS Intel DMG",
+      "packageType": "DMG",
+      "architecture": "x64",
+      "systems": "macOS 13 or newer on Intel",
+      "status": "not-published"
+    },
+    {
+      "id": "macos-arm-dmg",
+      "page": "/download/macos-apple-silicon",
+      "platform": "macOS",
+      "title": "macOS Apple Silicon DMG",
+      "packageType": "DMG",
+      "architecture": "arm64",
+      "systems": "macOS 13 or newer on Apple Silicon",
+      "status": "not-published"
+    },
+    {
+      "id": "linux-appimage",
+      "page": "/download/linux-appimage",
+      "platform": "Linux",
+      "title": "Linux AppImage",
+      "packageType": "AppImage",
+      "architecture": "x64",
+      "systems": "glibc-based distributions",
+      "status": "not-published"
+    },
+    {
+      "id": "linux-deb",
+      "page": "/download/linux-deb",
+      "platform": "Linux",
+      "title": "Linux DEB",
+      "packageType": "DEB",
+      "architecture": "x64",
+      "systems": "Debian and Ubuntu",
+      "status": "not-published"
+    },
+    {
+      "id": "linux-rpm",
+      "page": "/download/linux-rpm",
+      "platform": "Linux",
+      "title": "Linux RPM",
+      "packageType": "RPM",
+      "architecture": "x64",
+      "systems": "Fedora and other RPM distributions",
+      "status": "not-published"
+    }
+  ]
+}
