@@ -1,0 +1,23 @@
+{
+  "name": "@wordora/agent-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wordora/agent-sdk": "workspace:*",
+    "@wordora/document-model": "workspace:*",
+    "@wordora/permissions": "workspace:*",
+    "@wordora/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

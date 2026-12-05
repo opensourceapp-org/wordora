@@ -1,0 +1,23 @@
+{
+  "name": "wordora",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Wordora — a professional document workspace. Words deserve a better space.",
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  },
+  "devDependencies": {
+    "turbo": "2.11.13"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @wordora/web dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "preview": "pnpm --filter @wordora/web preview"
+  }
+}

@@ -1,0 +1,145 @@
+import type { CompatibilityReport } from '@wordora/document-model'
+import { useQuery } from '@tanstack/react-query'
+import { Search, Star } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { navigate, queryClient } from '../session'
+import { duplicateDocument, listDocuments, removeForever, searchDocuments, updateRecord } from '../storage/library'
+import { importByName } from '@wordora/document-import'
+import { createDocumentRecord } from '../storage/library'
+import { templates } from '../templates'
+import { cx } from '@wordora/shared'
+
+export function HomeScreen({ path }: { path: string }) {
+  const [query, setQuery] = useState('')
+  const [report, setReport] = useState<CompatibilityReport | null>(null)
+  const folderId = path.startsWith('/folder/') ? decodeURIComponent(path.slice('/folder/'.length)) : null
+  const documents = useQuery({
+    queryKey: ['library', query],
+    queryFn: () => (query.trim() ? searchDocuments(query) : listDocuments()),
+  })
+  const visible = useMemo(() => {
+    const rows = documents.data ?? []
+    if (path === '/trash') return rows.filter((row) => row.deletedAt)
+    if (path === '/starred') return rows.filter((row) => row.starred && !row.deletedAt)
+    if (folderId) return rows.filter((row) => row.folderId === folderId && !row.deletedAt)
+    return rows.filter((row) => !row.deletedAt)
+  }, [documents.data, path, folderId])
+  const title = path === '/trash' ? 'Trash' : path === '/starred' ? 'Starred' : path === '/templates' ? 'Templates' : folderId ? 'Folder' : 'Documents'
+
+  return (
+    <div className="min-h-0 flex-1 overflow-auto px-8 py-7">
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] font-semibold tracking-tight">{title}</h1>
+          <p className="mt-1 text-[13px] text-muted">
+            {path === '/trash' ? 'Deleted documents stay here until you restore or remove them.' : 'Local documents on this browser.'}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="flex h-8 items-center gap-2 rounded-md bg-black/5 px-2 text-[13px] dark:bg-white/8">
+            <Search size={14} />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search documents" className="w-44 bg-transparent outline-none" />
+          </label>
+          <label className="flex h-8 cursor-pointer items-center rounded-md bg-black/5 px-2.5 text-[13px] dark:bg-white/8">
+            Open
+            <input
+              type="file"
+              accept=".docx,.md,.markdown,.txt,.json"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                if (!file) return
+                void file.arrayBuffer().then(async (buffer) => {
+                  const bytes = new Uint8Array(buffer)
+                  const imported = file.name.toLowerCase().endsWith('.docx') ? importByName(file.name, bytes) : importByName(file.name, new TextDecoder().decode(bytes))
+                  const record = await createDocumentRecord(imported.document)
+                  setReport(imported.report)
+                  await queryClient.invalidateQueries({ queryKey: ['library'] })
+                  navigate(`/d/${record.id}`)
+                })
+              }}
+            />
+          </label>
+        </div>
+      </div>
+      {path !== '/trash' ? (
+        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {templates.map((template) => (
+            <button
+              key={template.id}
+              className="flex flex-col items-start rounded-lg border border-line bg-sidebar px-3 py-3 text-left hover:border-accent/40"
+              onClick={() => {
+                void createDocumentRecord(template.create()).then(async (record) => {
+                  await queryClient.invalidateQueries({ queryKey: ['library'] })
+                  navigate(`/d/${record.id}`)
+                })
+              }}
+            >
+              <div className="text-[13px] font-medium">{template.name}</div>
+              <div className="mt-1 text-[12px] leading-5 text-muted">{template.description}</div>
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {report && report.issues.length > 0 ? (
+        <div className="mb-4 rounded-lg bg-sidebar px-3 py-2 text-[13px]">
+          <div className="font-medium">Import report</div>
+          <ul className="mt-1 list-disc pl-4 text-muted">
+            {report.issues.slice(0, 6).map((issue) => (
+              <li key={issue.code + issue.message}>{issue.message}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {documents.isLoading ? <p className="text-[13px] text-muted">Loading documents…</p> : null}
+      {documents.isError ? <p className="text-[13px] text-danger">The local library could not be opened.</p> : null}
+      {!documents.isLoading && visible.length === 0 ? (
+        <div className="mt-16 max-w-md">
+          <p className="font-serif text-[28px] leading-tight" style={{ fontFamily: 'Georgia, serif' }}>
+            Words deserve a better space.
+          </p>
+          <p className="mt-2 text-[14px] leading-6 text-muted">Create a document, or open a DOCX, Markdown, or text file. Nothing is uploaded.</p>
+        </div>
+      ) : null}
+      <ul>
+        {visible.map((row) => (
+          <li key={row.id} className="group flex items-center gap-3 border-b border-line py-2.5">
+            <button className="min-w-0 flex-1 text-left" onClick={() => row.deletedAt ? undefined : navigate(`/d/${row.id}`)}>
+              <div className="truncate text-[14px]">{row.title}</div>
+              <div className="truncate text-[12px] text-muted">{row.excerpt || 'Empty document'}</div>
+            </button>
+            <span className="hidden text-[12px] text-muted sm:block">{new Date(row.updatedAt).toLocaleString()}</span>
+            <button
+              aria-label={row.starred ? 'Unstar' : 'Star'}
+              className={cx('rounded p-1', row.starred ? 'text-accent' : 'text-muted opacity-0 group-hover:opacity-100')}
+              onClick={() => {
+                void updateRecord(row.id, { starred: !row.starred }).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))
+              }}
+            >
+              <Star size={15} fill={row.starred ? 'currentColor' : 'none'} />
+            </button>
+            {row.deletedAt ? (
+              <>
+                <button className="text-[12px] text-accent" onClick={() => void updateRecord(row.id, { deletedAt: null }).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
+                  Restore
+                </button>
+                <button className="text-[12px] text-danger" onClick={() => void removeForever(row.id).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
+                  Delete
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="text-[12px] text-muted opacity-0 group-hover:opacity-100" onClick={() => void duplicateDocument(row.id).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
+                  Duplicate
+                </button>
+                <button className="text-[12px] text-muted opacity-0 group-hover:opacity-100" onClick={() => void updateRecord(row.id, { deletedAt: new Date().toISOString() }).then(() => queryClient.invalidateQueries({ queryKey: ['library'] }))}>
+                  Trash
+                </button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
