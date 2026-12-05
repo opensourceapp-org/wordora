@@ -1,7 +1,7 @@
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
-import { contentToDocument, createPageGapExtension, createWordoraExtensions, documentToContent, findInDocument, WORDORA_FONTS, WORDORA_SIZES } from '@wordora/editor-core'
+import { contentToDocument, createPageGapExtension, createWordoraExtensions, documentToContent, findInDocument, WORDORA_FONT_GROUPS, WORDORA_FONTS, WORDORA_SIZES } from '@wordora/editor-core'
 import { createApproximateMeasurer, createCanvasMeasurer, paginate, sectionGeometry, type PageBreakHint } from '@wordora/document-layout'
-import { applyOperations, documentStatistics, headingsOf, inches, paperSize, type WordoraDocument } from '@wordora/document-model'
+import { applyOperations, documentStatistics, headingsOf, inches, paperSize, resolveStyle, type WordoraDocument } from '@wordora/document-model'
 import { exportHtml, exportMarkdown, exportPlainText } from '@wordora/document-export'
 import { exportOdt } from '@wordora/odt-compatibility'
 import { exportDocx } from '@wordora/docx-compatibility'
@@ -57,6 +57,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
 import { downloadFile, navigate, permissions, queryClient, runtime, useUi } from '../session'
+import { TypeMenu, type TypeOption } from './TypeMenu'
 import { getDocument, listVersions, rememberDocument, saveDocument, updateRecord, type VersionRecord } from '../storage/library'
 import { Preview } from './Preview'
 
@@ -213,6 +214,19 @@ export function EditorScreen({ id }: { id: string }) {
     editor.chain().focus().setParagraph().updateAttributes('paragraph', { styleId }).run()
   }
 
+  const currentFont = String(editor.getAttributes('textStyle').fontFamily || 'Georgia').replace(/^["']+|["']+$/g, '').split(',')[0]?.trim() || 'Georgia'
+  const fontOptions: TypeOption[] = WORDORA_FONT_GROUPS.flatMap((group) => group.fonts.map((font) => ({
+    value: font,
+    label: font,
+    group: group.label,
+    fontFamily: font,
+    fontSize: 17,
+    fontWeight: 400,
+  })))
+  if (!WORDORA_FONTS.some((font) => font === currentFont)) {
+    fontOptions.unshift({ value: currentFont, label: currentFont, group: 'In this document', fontFamily: currentFont, fontSize: 17, fontWeight: 400 })
+  }
+
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <header className="flex h-12 items-center gap-2 border-b border-line bg-sidebar px-3">
@@ -258,14 +272,31 @@ export function EditorScreen({ id }: { id: string }) {
       {!distractionFree ? (
         <div className="flex flex-wrap items-center gap-1 border-b border-line bg-sidebar px-2 py-1.5">
           <Group>
-            <select className="h-8 rounded-md bg-transparent text-[13px]" aria-label="Style" value={editor.getAttributes('heading').styleId || editor.getAttributes('paragraph').styleId || 'normal'} onChange={(event) => applyStyle(event.target.value)}>
-              {STYLES.map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
-            </select>
-            <select className="h-8 max-w-32 rounded-md bg-transparent text-[13px]" aria-label="Font" value={editor.getAttributes('textStyle').fontFamily || 'Georgia'} onChange={(event) => editor.chain().focus().setFontFamily(event.target.value).run()}>
-              {WORDORA_FONTS.map((font) => <option key={font}>{font}</option>)}
-            </select>
+            <TypeMenu
+              label="Style"
+              menuWidth={240}
+              value={editor.getAttributes('heading').styleId || editor.getAttributes('paragraph').styleId || 'normal'}
+              options={STYLES.map(([id, name]) => {
+                const resolved = resolveStyle(document.styles, { styleId: id })
+                return {
+                  value: id,
+                  label: name,
+                  fontFamily: resolved.fontFamily,
+                  fontSize: Math.round(Math.min(28, Math.max(13, resolved.fontSizePx * 0.78))),
+                  fontWeight: resolved.bold ? 700 : 400,
+                  fontStyle: resolved.italic ? 'italic' : 'normal',
+                  color: resolved.color,
+                }
+              })}
+              onChange={applyStyle}
+            />
+            <TypeMenu
+              label="Font"
+              searchable
+              value={currentFont}
+              options={fontOptions}
+              onChange={(font) => editor.chain().focus().setFontFamily(font).run()}
+            />
             <select className="h-8 rounded-md bg-transparent text-[13px]" aria-label="Font size" value={String(editor.getAttributes('textStyle').fontSize || '12pt').replace('pt', '')} onChange={(event) => editor.chain().focus().setFontSize(`${event.target.value}pt`).run()}>
               {WORDORA_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
             </select>

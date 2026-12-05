@@ -61,16 +61,44 @@ export function createCanvasMeasurer(): Measurer | null {
   }
 }
 
+const SERIF = new Set([
+  'georgia',
+  'times new roman',
+  'palatino linotype',
+  'palatino',
+  'cormorant garamond',
+  'crimson pro',
+  'eb garamond',
+  'fraunces',
+  'ibm plex serif',
+  'libre baskerville',
+  'literata',
+  'lora',
+  'merriweather',
+  'newsreader',
+  'noto serif',
+  'playfair display',
+  'pt serif',
+  'spectral',
+])
+
+const MONO = new Set([
+  'courier new',
+  'courier',
+  'ibm plex mono',
+  'inconsolata',
+  'jetbrains mono',
+  'roboto mono',
+  'source code pro',
+])
+
 function cssFamily(family: string): string {
-  const key = family.trim().toLowerCase()
-  const serif = 'Georgia, "Liberation Serif", "Nimbus Roman", "Times New Roman", serif'
-  const sans = 'Inter, "Liberation Sans", "Nimbus Sans", Arial, sans-serif'
-  const mono = '"Courier New", "Liberation Mono", "Nimbus Mono PS", monospace'
-  if (key === 'georgia' || key === 'times new roman' || key === 'palatino linotype' || key === 'palatino') return serif
-  if (key === 'courier new' || key === 'courier') return mono
-  if (key === 'inter' || key === 'arial' || key === 'calibri') return sans
-  const quoted = family.includes(' ') ? `"${family}"` : family
-  return `${quoted}, ${serif}`
+  const name = family.trim().replace(/^["']+|["']+$/g, '')
+  const key = name.toLowerCase()
+  const quoted = `"${name.replace(/"/g, '')}"`
+  if (MONO.has(key) || key.includes('mono')) return `${quoted}, ui-monospace, monospace`
+  if (SERIF.has(key)) return `${quoted}, Georgia, serif`
+  return `${quoted}, Inter, sans-serif`
 }
 
 export interface ShapedLine {

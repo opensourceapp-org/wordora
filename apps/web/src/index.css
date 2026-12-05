@@ -111,8 +111,8 @@ textarea {
 .wordora-prose h2 { font-size: 16pt; font-weight: 700; line-height: 1.25; }
 .wordora-prose h3 { font-size: 14pt; font-weight: 700; }
 .wordora-prose h4,
-.wordora-prose h5,
 .wordora-prose h6 { font-size: 12pt; font-weight: 700; }
+.wordora-prose h5 { font-size: 12pt; font-weight: 700; font-style: italic; }
 
 .wordora-prose ul,
 .wordora-prose ol {
