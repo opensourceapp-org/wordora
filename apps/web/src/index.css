@@ -4,27 +4,27 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --canvas: #e7e6e1;
-  --sidebar: #f7f6f3;
-  --ink: #1c1c1a;
-  --muted: #6f6e67;
-  --line: #e4e1d8;
-  --accent: #1d6fba;
-  --accent-soft: #e7f1fa;
-  --paper: #fffdf9;
+  --canvas: #efe6da;
+  --sidebar: #faf6f0;
+  --ink: #241c16;
+  --muted: #74685c;
+  --line: #e4d8c8;
+  --accent: #c4512c;
+  --accent-soft: #f6e4d8;
+  --paper: #fffaf4;
   --danger: #9d3b32;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #141412;
-  --sidebar: #1b1b19;
-  --ink: #f3f2ec;
-  --muted: #a7a59c;
-  --line: #31312c;
-  --accent: #8ebfed;
-  --accent-soft: #24384a;
-  --paper: #fffdf9;
+  --canvas: #161310;
+  --sidebar: #1e1a16;
+  --ink: #f6efe6;
+  --muted: #b3a496;
+  --line: #3a322b;
+  --accent: #e8a07a;
+  --accent-soft: #3a2a22;
+  --paper: #fffaf4;
   --danger: #f0b2ab;
   color-scheme: dark;
 }
@@ -53,17 +53,20 @@ body {
   background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 button,
 input,
 select,
 textarea {
-  font: inherit;
+  font-family: inherit;
+  color: inherit;
 }
 
 ::selection {
-  background: #cfe3f6;
+  background: #f0d2c2;
 }
 
 .wordora-prose,
@@ -85,8 +88,8 @@ textarea {
 }
 
 .btn-primary {
-  background: #1d6fba;
-  color: #fff;
+  background: var(--accent);
+  color: #fffaf4;
 }
 
 .wordora-prose p {
@@ -138,7 +141,7 @@ textarea {
 }
 
 .wordora-prose .column-resize-handle {
-  background: #1d6fba;
+  background: #c4512c;
   width: 2px;
   pointer-events: none;
 }
@@ -162,7 +165,7 @@ textarea {
 }
 
 .wordora-prose a {
-  color: #1d4e89;
+  color: #9a3d1c;
   text-decoration: underline;
   text-underline-offset: 2px;
 }

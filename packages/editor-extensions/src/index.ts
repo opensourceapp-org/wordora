@@ -69,6 +69,7 @@ export const ParagraphAttrs = Extension.create({
             renderHTML: (attributes) => {
               const parts = [
                 attributes.indentLeft ? `margin-left: ${attributes.indentLeft}in` : '',
+                attributes.firstLine ? `text-indent: ${attributes.firstLine}in` : '',
                 attributes.spaceBefore ? `margin-top: ${attributes.spaceBefore}pt` : '',
                 attributes.spaceAfter ? `margin-bottom: ${attributes.spaceAfter}pt` : '',
                 attributes.lineSpacing ? `line-height: ${attributes.lineSpacing}` : '',
@@ -76,6 +77,7 @@ export const ParagraphAttrs = Extension.create({
               return parts.length ? { style: parts.join('; ') } : {}
             },
           },
+          firstLine: { default: null },
         },
       },
     ]

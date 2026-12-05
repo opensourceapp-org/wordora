@@ -2,12 +2,12 @@
 @import "@fontsource-variable/inter";
 
 :root {
-  --canvas: #f4f3ef;
-  --paper: #fffcf7;
-  --ink: #1c1c1a;
-  --muted: #5f5e58;
-  --line: #e3e0d8;
-  --accent: #1d6fba;
+  --canvas: #efe6da;
+  --paper: #fffaf4;
+  --ink: #241c16;
+  --muted: #74685c;
+  --line: #e4d8c8;
+  --accent: #c4512c;
   color-scheme: light;
 }
 

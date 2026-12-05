@@ -1,7 +1,7 @@
 import { Editor } from '@tiptap/core'
 import { createDocument, paragraph, paragraphPlainText, textRun } from '@wordora/document-model'
 import { describe, expect, it } from 'vitest'
-import { contentToDocument, documentToContent } from './bridge'
+import { contentToDocument, documentToContent, findInDocument } from './bridge'
 import { createWordoraExtensions } from '@wordora/editor-extensions'
 
 describe('editor bridge', () => {
@@ -88,5 +88,27 @@ describe('editor bridge', () => {
     const next = contentToDocument(editor.getJSON(), document)
     expect(next.sections[0]?.blocks.some((block) => block.type === 'pageBreak')).toBe(true)
     editor.destroy()
+  })
+
+  it('finds a word inside a table cell and keeps a first-line indent', () => {
+    const document = createDocument('Draft')
+    document.sections[0]!.blocks = [
+      { ...paragraph('Opening', { styleId: 'normal', firstLine: { value: 0.5, unit: 'in' } }, { id: 'open' }) },
+      {
+        type: 'table',
+        id: 't1',
+        properties: { borders: true, headerRow: false },
+        rows: [
+          {
+            id: 'r1',
+            header: false,
+            cells: [{ id: 'c1', colSpan: 1, rowSpan: 1, properties: {}, blocks: [paragraph('Hidden word', { styleId: 'normal' }, { id: 'cell' })] }],
+          },
+        ],
+      },
+    ]
+    expect(findInDocument(document, 'hidden')).toEqual([{ blockId: 'cell', from: 0, to: 6 }])
+    const next = contentToDocument(documentToContent(document), document)
+    expect(next.sections[0]?.blocks[0]).toMatchObject({ properties: { firstLine: { value: 0.5, unit: 'in' } } })
   })
 })
