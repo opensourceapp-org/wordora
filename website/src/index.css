@@ -2,12 +2,12 @@
 @import "@fontsource-variable/inter";
 
 :root {
-  --canvas: #f4f3ef;
-  --paper: #fffcf7;
-  --ink: #1c1c1a;
-  --muted: #5f5e58;
-  --line: #e3e0d8;
-  --accent: #1d6fba;
+  --canvas: #ffffff;
+  --paper: #ffffff;
+  --ink: #202124;
+  --muted: #5f6368;
+  --line: #dadce0;
+  --accent: #1a73e8;
   color-scheme: light;
 }
 
@@ -35,8 +35,7 @@ body {
 button,
 input,
 select {
-  font: inherit;
-  color: inherit;
+  font-family: inherit;
 }
 
 a {

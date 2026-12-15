@@ -6,9 +6,9 @@ export function SettingsScreen() {
   const patch = useUi((state) => state.patch)
   return (
     <div className="min-h-0 flex-1 overflow-auto px-8 py-7">
-      <h1 className="text-[28px] font-semibold tracking-tight">Settings</h1>
+      <h1 className="font-serif text-[26px] leading-tight tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>Settings</h1>
       <p className="mt-1 max-w-xl text-[13px] leading-6 text-muted">Wordora works without an account. Documents in this build are stored in this browser and are not encrypted at rest.</p>
-      <label className="mt-6 block max-w-sm text-[12px] text-muted">
+      <label className="mt-6 block max-w-sm text-[13px] text-muted">
         Appearance
         <select className="field mt-1 h-8 w-full rounded-md border border-line px-2 text-[13px]" value={theme} onChange={(event) => patch({ theme: event.target.value as typeof theme })}>
           <option value="system">Match the system</option>
@@ -16,7 +16,7 @@ export function SettingsScreen() {
           <option value="dark">Dark</option>
         </select>
       </label>
-      <label className="mt-4 block max-w-sm text-[12px] text-muted">
+      <label className="mt-4 block max-w-sm text-[13px] text-muted">
         Name on comments
         <input className="field mt-1 h-8 w-full rounded-md border border-line px-2 text-[13px]" value={author} onChange={(event) => patch({ author: event.target.value })} />
       </label>

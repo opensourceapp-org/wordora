@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { applyTheme, queryClient, useUi } from './session'
 import './index.css'
+import './fonts.css'
 
 applyTheme(useUi.getState().theme)
 

@@ -159,6 +159,7 @@ function paragraphNode(block: ParagraphBlock, comments: CommentThread[]): JSONCo
       spaceBefore: block.properties.spaceBefore?.unit === 'pt' ? block.properties.spaceBefore.value : null,
       spaceAfter: block.properties.spaceAfter?.unit === 'pt' ? block.properties.spaceAfter.value : null,
       indentLeft: block.properties.indentLeft?.unit === 'in' ? block.properties.indentLeft.value : null,
+      firstLine: block.properties.firstLine?.unit === 'in' ? block.properties.firstLine.value : null,
     },
     content: inlinesToContent(block, threads),
   }
@@ -288,6 +289,7 @@ function paragraphFromNode(node: JSONContent, hits: CommentHit[]): ParagraphBloc
       spaceBefore: node.attrs?.spaceBefore != null ? pt(Number(node.attrs.spaceBefore)) : undefined,
       spaceAfter: node.attrs?.spaceAfter != null ? pt(Number(node.attrs.spaceAfter)) : undefined,
       indentLeft: node.attrs?.indentLeft != null ? { value: Number(node.attrs.indentLeft), unit: 'in' } : undefined,
+      firstLine: node.attrs?.firstLine != null ? { value: Number(node.attrs.firstLine), unit: 'in' } : undefined,
     },
     inlines,
   }
@@ -386,9 +388,8 @@ export function findInDocument(document: WordoraDocument, query: string): Array<
   if (!query) return []
   const needle = query.toLowerCase()
   const matches: Array<{ blockId: string; from: number; to: number }> = []
-  for (const section of document.sections) {
-    for (const block of section.blocks) {
-      if (block.type !== 'paragraph') continue
+  const visit = (block: BlockNode) => {
+    if (block.type === 'paragraph') {
       const text = paragraphPlainText(block).toLowerCase()
       let from = 0
       while (from < text.length) {
@@ -397,7 +398,12 @@ export function findInDocument(document: WordoraDocument, query: string): Array<
         matches.push({ blockId: block.id, from: found, to: found + needle.length })
         from = found + needle.length
       }
+      return
+    }
+    if (block.type === 'table') {
+      for (const row of block.rows) for (const cell of row.cells) for (const child of cell.blocks) visit(child)
     }
   }
+  for (const section of document.sections) for (const block of section.blocks) visit(block)
   return matches
 }

@@ -144,7 +144,7 @@ function htmlBlock(document: WordoraDocument, block: BlockNode): string {
   if (block.type === 'paragraph') {
     const style = resolveStyle(document.styles, block.properties)
     const tag = block.properties.styleId?.startsWith('heading') ? `h${block.properties.styleId.slice(-1)}` : 'p'
-    const css = `font-family:${style.fontFamily};font-size:${style.fontSizePx}px;color:${style.color};text-align:${style.alignment};line-height:${style.lineHeightPx}px`
+    const css = `font-family:"${style.fontFamily.replace(/"/g, '')}";font-size:${style.fontSizePx}px;color:${style.color};text-align:${style.alignment};line-height:${style.lineHeightPx}px`
     return `<${tag} style="${css}">${htmlInlines(block)}</${tag}>`
   }
   if (block.type === 'image') {

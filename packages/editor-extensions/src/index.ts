@@ -5,7 +5,7 @@ import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
-import { Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
+import { Color, FontSize, TextStyle } from '@tiptap/extension-text-style'
 import { Plugin } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import StarterKit from '@tiptap/starter-kit'
@@ -17,8 +17,54 @@ declare module '@tiptap/core' {
       setCharacterSpacing: (value: string) => ReturnType
       unsetCharacterSpacing: () => ReturnType
     }
+    fontFamily: {
+      setFontFamily: (fontFamily: string) => ReturnType
+      unsetFontFamily: () => ReturnType
+    }
   }
 }
+
+export function fontFamilyStack(value: string): string {
+  const name = value.trim().replace(/^["']+|["']+$/g, '').replace(/["']/g, '')
+  const group = WORDORA_FONT_GROUPS.find((item) => (item.fonts as readonly string[]).includes(name))?.label
+  const generic = group === 'Sans' ? 'sans-serif' : group === 'Mono' ? 'monospace' : group === 'Handwriting' ? 'cursive' : 'serif'
+  return `"${name}", ${generic}`
+}
+
+export const WordoraFontFamily = Extension.create({
+  name: 'fontFamily',
+  addOptions() {
+    return { types: ['textStyle'] }
+  },
+  addGlobalAttributes() {
+    return [
+      {
+        types: this.options.types,
+        attributes: {
+          fontFamily: {
+            default: null,
+            parseHTML: (element) => {
+              const raw = element.style.fontFamily
+              if (!raw) return null
+              const first = raw.split(',')[0]?.trim().replace(/^["']+|["']+$/g, '')
+              return first || null
+            },
+            renderHTML: (attributes) => {
+              if (!attributes.fontFamily) return {}
+              return { style: `font-family: ${fontFamilyStack(String(attributes.fontFamily))}` }
+            },
+          },
+        },
+      },
+    ]
+  },
+  addCommands() {
+    return {
+      setFontFamily: (fontFamily: string) => ({ chain }) => chain().setMark('textStyle', { fontFamily }).run(),
+      unsetFontFamily: () => ({ chain }) => chain().setMark('textStyle', { fontFamily: null }).removeEmptyTextStyle().run(),
+    }
+  },
+})
 
 export const CharacterSpacing = Extension.create({
   name: 'characterSpacing',
@@ -69,6 +115,7 @@ export const ParagraphAttrs = Extension.create({
             renderHTML: (attributes) => {
               const parts = [
                 attributes.indentLeft ? `margin-left: ${attributes.indentLeft}in` : '',
+                attributes.firstLine ? `text-indent: ${attributes.firstLine}in` : '',
                 attributes.spaceBefore ? `margin-top: ${attributes.spaceBefore}pt` : '',
                 attributes.spaceAfter ? `margin-bottom: ${attributes.spaceAfter}pt` : '',
                 attributes.lineSpacing ? `line-height: ${attributes.lineSpacing}` : '',
@@ -76,6 +123,7 @@ export const ParagraphAttrs = Extension.create({
               return parts.length ? { style: parts.join('; ') } : {}
             },
           },
+          firstLine: { default: null },
         },
       },
     ]
@@ -245,7 +293,7 @@ export function createWordoraExtensions() {
       link: { openOnClick: false, autolink: false },
     }),
     TextStyle,
-    FontFamily,
+    WordoraFontFamily,
     FontSize,
     Color,
     CharacterSpacing,
@@ -267,5 +315,65 @@ export function createWordoraExtensions() {
   ]
 }
 
-export const WORDORA_FONTS = ['Georgia', 'Times New Roman', 'Palatino Linotype', 'Inter', 'Arial', 'Calibri', 'Courier New']
+export const WORDORA_FONT_GROUPS = [
+  {
+    label: 'Serif',
+    fonts: [
+      'Playfair Display',
+      'Fraunces',
+      'Libre Baskerville',
+      'Cormorant Garamond',
+      'EB Garamond',
+      'Georgia',
+      'Times New Roman',
+      'Palatino Linotype',
+      'Crimson Pro',
+      'IBM Plex Serif',
+      'Literata',
+      'Lora',
+      'Merriweather',
+      'Newsreader',
+      'Noto Serif',
+      'PT Serif',
+      'Spectral',
+    ],
+  },
+  {
+    label: 'Sans',
+    fonts: [
+      'Inter',
+      'Arial',
+      'Calibri',
+      'DM Sans',
+      'Figtree',
+      'IBM Plex Sans',
+      'Karla',
+      'Lato',
+      'Libre Franklin',
+      'Manrope',
+      'Montserrat',
+      'Noto Sans',
+      'Nunito',
+      'Open Sans',
+      'Oswald',
+      'Outfit',
+      'PT Sans',
+      'Raleway',
+      'Roboto',
+      'Rubik',
+      'Source Sans 3',
+      'Work Sans',
+    ],
+  },
+  {
+    label: 'Mono',
+    fonts: ['Courier New', 'IBM Plex Mono', 'Inconsolata', 'JetBrains Mono', 'Roboto Mono', 'Source Code Pro'],
+  },
+  {
+    label: 'Handwriting',
+    fonts: ['Caveat'],
+  },
+] as const
+
+export const WORDORA_FONTS = WORDORA_FONT_GROUPS.flatMap((group) => [...group.fonts])
 export const WORDORA_SIZES = ['8', '9', '10', '11', '12', '14', '16', '18', '20', '24', '28', '36', '48', '72']
