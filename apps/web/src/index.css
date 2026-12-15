@@ -97,22 +97,25 @@ textarea {
 }
 
 .wordora-prose .style-title {
+  font-family: "Playfair Display", Georgia, serif;
   font-size: 28pt;
+  font-weight: 400;
   line-height: 1.12;
 }
 
 .wordora-prose .style-subtitle {
+  font-family: "Lora", Georgia, serif;
   font-size: 14pt;
   color: #5f6368;
   font-style: italic;
 }
 
-.wordora-prose h1 { font-size: 20pt; font-weight: 700; line-height: 1.2; }
-.wordora-prose h2 { font-size: 16pt; font-weight: 700; line-height: 1.25; }
-.wordora-prose h3 { font-size: 14pt; font-weight: 700; }
-.wordora-prose h4,
-.wordora-prose h6 { font-size: 12pt; font-weight: 700; }
-.wordora-prose h5 { font-size: 12pt; font-weight: 700; font-style: italic; }
+.wordora-prose h1 { font-family: "Fraunces", Georgia, serif; font-size: 20pt; font-weight: 700; line-height: 1.2; }
+.wordora-prose h2 { font-family: "Libre Baskerville", Georgia, serif; font-size: 16pt; font-weight: 700; line-height: 1.25; }
+.wordora-prose h3 { font-family: "Merriweather", Georgia, serif; font-size: 14pt; font-weight: 700; }
+.wordora-prose h4 { font-family: "Source Sans 3", Inter, sans-serif; font-size: 12pt; font-weight: 700; }
+.wordora-prose h5 { font-family: "Lora", Georgia, serif; font-size: 12pt; font-weight: 700; font-style: italic; }
+.wordora-prose h6 { font-family: Inter, sans-serif; font-size: 11pt; font-weight: 700; }
 
 .wordora-prose ul,
 .wordora-prose ol {

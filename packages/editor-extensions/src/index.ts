@@ -24,9 +24,11 @@ declare module '@tiptap/core' {
   }
 }
 
-function quotedFamily(value: string): string {
+export function fontFamilyStack(value: string): string {
   const name = value.trim().replace(/^["']+|["']+$/g, '').replace(/["']/g, '')
-  return `"${name}"`
+  const group = WORDORA_FONT_GROUPS.find((item) => (item.fonts as readonly string[]).includes(name))?.label
+  const generic = group === 'Sans' ? 'sans-serif' : group === 'Mono' ? 'monospace' : group === 'Handwriting' ? 'cursive' : 'serif'
+  return `"${name}", ${generic}`
 }
 
 export const WordoraFontFamily = Extension.create({
@@ -49,7 +51,7 @@ export const WordoraFontFamily = Extension.create({
             },
             renderHTML: (attributes) => {
               if (!attributes.fontFamily) return {}
-              return { style: `font-family: ${quotedFamily(String(attributes.fontFamily))}` }
+              return { style: `font-family: ${fontFamilyStack(String(attributes.fontFamily))}` }
             },
           },
         },
@@ -317,21 +319,21 @@ export const WORDORA_FONT_GROUPS = [
   {
     label: 'Serif',
     fonts: [
+      'Playfair Display',
+      'Fraunces',
+      'Libre Baskerville',
+      'Cormorant Garamond',
+      'EB Garamond',
       'Georgia',
       'Times New Roman',
       'Palatino Linotype',
-      'Cormorant Garamond',
       'Crimson Pro',
-      'EB Garamond',
-      'Fraunces',
       'IBM Plex Serif',
-      'Libre Baskerville',
       'Literata',
       'Lora',
       'Merriweather',
       'Newsreader',
       'Noto Serif',
-      'Playfair Display',
       'PT Serif',
       'Spectral',
     ],

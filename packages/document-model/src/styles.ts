@@ -131,7 +131,7 @@ export function defaultStyles(theme: DocumentTheme = CLASSIC_THEME): StyleDefini
     spaceBefore: pt(0),
     spaceAfter: pt(8),
   }
-  const heading = (id: string, name: string, size: number, before: number, after: number, level: number, italic = false): StyleDefinition => ({
+  const heading = (id: string, name: string, size: number, before: number, after: number, level: number, family: string, italic = false): StyleDefinition => ({
     id,
     name,
     type: 'paragraph',
@@ -145,7 +145,7 @@ export function defaultStyles(theme: DocumentTheme = CLASSIC_THEME): StyleDefini
       pageBreakBefore: false,
     },
     run: {
-      fontFamily: theme.headingFamily,
+      fontFamily: family,
       fontSize: pt(size),
       bold: true,
       italic,
@@ -171,7 +171,7 @@ export function defaultStyles(theme: DocumentTheme = CLASSIC_THEME): StyleDefini
       next: 'subtitle',
       quickStyle: true,
       paragraph: { spaceBefore: pt(0), spaceAfter: pt(4), alignment: 'left' },
-      run: { fontFamily: theme.headingFamily, fontSize: pt(28), color: theme.headingColor, bold: false },
+      run: { fontFamily: 'Playfair Display', fontSize: pt(28), color: theme.headingColor, bold: false },
     },
     {
       id: 'subtitle',
@@ -181,14 +181,14 @@ export function defaultStyles(theme: DocumentTheme = CLASSIC_THEME): StyleDefini
       next: 'normal',
       quickStyle: true,
       paragraph: { spaceBefore: pt(0), spaceAfter: pt(16) },
-      run: { fontSize: pt(14), color: '#6d6c66', italic: true },
+      run: { fontFamily: 'Lora', fontSize: pt(14), color: '#5f6368', italic: true },
     },
-    heading('heading1', 'Heading 1', 20, 18, 6, 0),
-    heading('heading2', 'Heading 2', 16, 14, 4, 1),
-    heading('heading3', 'Heading 3', 14, 12, 4, 2),
-    heading('heading4', 'Heading 4', 12, 10, 2, 3),
-    heading('heading5', 'Heading 5', 12, 10, 2, 4, true),
-    heading('heading6', 'Heading 6', 11, 10, 2, 5),
+    heading('heading1', 'Heading 1', 20, 18, 6, 0, 'Fraunces'),
+    heading('heading2', 'Heading 2', 16, 14, 4, 1, 'Libre Baskerville'),
+    heading('heading3', 'Heading 3', 14, 12, 4, 2, 'Merriweather'),
+    heading('heading4', 'Heading 4', 12, 10, 2, 3, 'Source Sans 3'),
+    heading('heading5', 'Heading 5', 12, 10, 2, 4, 'Lora', true),
+    heading('heading6', 'Heading 6', 11, 10, 2, 5, 'Inter'),
   ]
 }
 

@@ -1,5 +1,5 @@
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
-import { contentToDocument, createPageGapExtension, createWordoraExtensions, documentToContent, findInDocument, WORDORA_FONT_GROUPS, WORDORA_FONTS, WORDORA_SIZES } from '@wordora/editor-core'
+import { contentToDocument, createPageGapExtension, createWordoraExtensions, documentToContent, findInDocument, fontFamilyStack, WORDORA_FONT_GROUPS, WORDORA_FONTS, WORDORA_SIZES } from '@wordora/editor-core'
 import { createApproximateMeasurer, createCanvasMeasurer, paginate, sectionGeometry, type PageBreakHint } from '@wordora/document-layout'
 import { applyOperations, documentStatistics, headingsOf, inches, paperSize, resolveStyle, type WordoraDocument } from '@wordora/document-model'
 import { exportHtml, exportMarkdown, exportPlainText } from '@wordora/document-export'
@@ -219,12 +219,12 @@ export function EditorScreen({ id }: { id: string }) {
     value: font,
     label: font,
     group: group.label,
-    fontFamily: font,
-    fontSize: 17,
+    fontFamily: fontFamilyStack(font),
+    fontSize: 22,
     fontWeight: 400,
   })))
   if (!WORDORA_FONTS.some((font) => font === currentFont)) {
-    fontOptions.unshift({ value: currentFont, label: currentFont, group: 'In this document', fontFamily: currentFont, fontSize: 17, fontWeight: 400 })
+    fontOptions.unshift({ value: currentFont, label: currentFont, group: 'In this document', fontFamily: fontFamilyStack(currentFont), fontSize: 22, fontWeight: 400 })
   }
 
   return (
@@ -281,7 +281,7 @@ export function EditorScreen({ id }: { id: string }) {
                 return {
                   value: id,
                   label: name,
-                  fontFamily: resolved.fontFamily,
+                  fontFamily: fontFamilyStack(resolved.fontFamily),
                   fontSize: Math.round(Math.min(28, Math.max(13, resolved.fontSizePx * 0.78))),
                   fontWeight: resolved.bold ? 700 : 400,
                   fontStyle: resolved.italic ? 'italic' : 'normal',
@@ -293,6 +293,7 @@ export function EditorScreen({ id }: { id: string }) {
             <TypeMenu
               label="Font"
               searchable
+              menuWidth={300}
               value={currentFont}
               options={fontOptions}
               onChange={(font) => editor.chain().focus().setFontFamily(font).run()}
